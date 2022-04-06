@@ -14,17 +14,24 @@
 <title>Leaflet for R - Raster Images</title>
 
 <script src="libs/header-attrs/header-attrs.js"></script>
-<script src="libs/jquery/jquery.min.js"></script>
+<script src="libs/jquery/jquery-3.6.0.min.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link href="libs/bootstrap/css/flatly.min.css" rel="stylesheet" />
 <script src="libs/bootstrap/js/bootstrap.min.js"></script>
 <script src="libs/bootstrap/shim/html5shiv.min.js"></script>
 <script src="libs/bootstrap/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
 <script src="libs/navigation/tabsets.js"></script>
 <link href="libs/highlightjs/default.css" rel="stylesheet" />
 <script src="libs/highlightjs/highlight.js"></script>
-<link href="libs/anchor-sections/anchor-sections.css" rel="stylesheet" />
-<script src="libs/anchor-sections/anchor-sections.js"></script>
 <script src="libs/htmlwidgets/htmlwidgets.js"></script>
 <link href="libs/leaflet/leaflet.css" rel="stylesheet" />
 <script src="libs/leaflet/leaflet.js"></script>
@@ -44,11 +51,6 @@
     </style>
 
 <style type="text/css">code{white-space: pre;}</style>
-<style type="text/css">
-  pre:not([class]) {
-    background-color: white;
-  }
-</style>
 <script type="text/javascript">
 if (window.hljs) {
   hljs.configure({languages: []});
@@ -61,32 +63,7 @@ if (window.hljs) {
 
 
 
-<style type="text/css">
-h1 {
-  font-size: 34px;
-}
-h1.title {
-  font-size: 38px;
-}
-h2 {
-  font-size: 30px;
-}
-h3 {
-  font-size: 24px;
-}
-h4 {
-  font-size: 18px;
-}
-h5 {
-  font-size: 16px;
-}
-h6 {
-  font-size: 12px;
-}
-.table th:not([align]) {
-  text-align: left;
-}
-</style>
+
 
 
 
@@ -96,10 +73,6 @@ h6 {
   max-width: 940px;
   margin-left: auto;
   margin-right: auto;
-}
-code {
-  color: inherit;
-  background-color: rgba(0, 0, 0, 0.04);
 }
 img {
   max-width:100%;
@@ -116,6 +89,9 @@ button.code-folding-btn:focus {
 summary {
   display: list-item;
 }
+pre code {
+  padding: 0;
+}
 </style>
 
 
@@ -128,7 +104,6 @@ summary {
   max-height: 500px;
   min-height: 44px;
   overflow-y: auto;
-  background: white;
   border: 1px solid #ddd;
   border-radius: 4px;
 }
@@ -258,7 +233,7 @@ summary {
   </div>
   <div class="col-sm-9 content-body">
 
-<div class="fluid-row" id="header">
+<div id="header">
 
 
 
@@ -268,29 +243,72 @@ summary {
 
 <div id="raster-images" class="section level2">
 <h2>Raster Images</h2>
-<p>Two-dimensional <code>RasterLayer</code> objects (from the <a href="http://CRAN.R-project.org/package=raster"><code>raster</code> package</a>) can be turned into images and added to Leaflet maps using the <code>addRasterImage</code> function.</p>
-<p>The <code>addRasterImage</code> function works by projecting the <code>RasterLayer</code> object to <a href="http://spatialreference.org/ref/sr-org/7483/">EPSG:3857</a> and encoding each cell to an RGBA color, to produce a PNG image. That image is then embedded in the map widget.</p>
-<p>It’s important that the <code>RasterLayer</code> object is tagged with a proper coordinate reference system. Many raster files contain this information, but some do not. Here is how you’d tag a raster layer object “<code>r</code>” which contains WGS84 data:</p>
+<p>Two-dimensional <code>RasterLayer</code> objects (from the <a
+href="http://CRAN.R-project.org/package=raster"><code>raster</code>
+package</a>) can be turned into images and added to Leaflet maps using
+the <code>addRasterImage</code> function.</p>
+<p>The <code>addRasterImage</code> function works by projecting the
+<code>RasterLayer</code> object to <a
+href="http://spatialreference.org/ref/sr-org/7483/">EPSG:3857</a> and
+encoding each cell to an RGBA color, to produce a PNG image. That image
+is then embedded in the map widget.</p>
+<p>It’s important that the <code>RasterLayer</code> object is tagged
+with a proper coordinate reference system. Many raster files contain
+this information, but some do not. Here is how you’d tag a raster layer
+object “<code>r</code>” which contains WGS84 data:</p>
 <pre class="r"><code>crs(r) &lt;- sp::CRS(&quot;+proj=longlat +ellps=WGS84 +datum=WGS84 +no_defs&quot;)</code></pre>
 <div id="large-raster-warning" class="section level3">
 <h3>Large Raster Warning</h3>
-<p>Because the <code>addRasterImage</code> function embeds the image in the map widget, it will increase the size of the generated HTML proportionally. In order to avoid unacceptable download times and memory usage, <code>addRasterImage</code> will error when the PNG is beyond the size indicated by the <code>maxBytes</code> argument (defaults to 4 megabytes).</p>
-<p>If you have a large raster layer, you can provide a larger number of bytes and see how it goes, or use <code>raster::resample</code> or <code>raster::aggregate</code> to decrease the number of cells.</p>
+<p>Because the <code>addRasterImage</code> function embeds the image in
+the map widget, it will increase the size of the generated HTML
+proportionally. In order to avoid unacceptable download times and memory
+usage, <code>addRasterImage</code> will error when the PNG is beyond the
+size indicated by the <code>maxBytes</code> argument (defaults to 4
+megabytes).</p>
+<p>If you have a large raster layer, you can provide a larger number of
+bytes and see how it goes, or use <code>raster::resample</code> or
+<code>raster::aggregate</code> to decrease the number of cells.</p>
 </div>
 <div id="projection-performance" class="section level3">
 <h3>Projection Performance</h3>
-<p>The <code>addRasterImage</code> function projects using <code>raster::projectRaster</code>, which can take a while on all but the smallest rasters. To improve performance, the first thing to do is install a new version of <code>raster</code>; version 2.4 includes optimizations that speed up bilinear projection by about 10X. This version has not yet been released to CRAN at the time of this writing (June 17, 2015) but can be installed directly from R-Forge:</p>
+<p>The <code>addRasterImage</code> function projects using
+<code>raster::projectRaster</code>, which can take a while on all but
+the smallest rasters. To improve performance, the first thing to do is
+install a new version of <code>raster</code>; version 2.4 includes
+optimizations that speed up bilinear projection by about 10X. This
+version has not yet been released to CRAN at the time of this writing
+(June 17, 2015) but can be installed directly from R-Forge:</p>
 <pre class="r"><code>install.packages(&#39;raster&#39;, repos = &#39;http://r-forge.r-project.org/&#39;, type = &#39;source&#39;)</code></pre>
-<p>If you have a large raster layer or expect to call <code>addRasterImage</code> on the same raster layer many times, you can perform the <a href="http://spatialreference.org/ref/sr-org/7483/">EPSG:3857</a> projection yourself (either using <code>leaflet::projectRasterForLeaflet</code> or using another GIS library or program) and call <code>addRasterImage</code> with <code>project = FALSE</code>.</p>
-<p>Be sure that your pre-projected raster layer is tagged with an accurate extent and CRS, as these values are still needed to place the image in the proper position on the map.</p>
+<p>If you have a large raster layer or expect to call
+<code>addRasterImage</code> on the same raster layer many times, you can
+perform the <a
+href="http://spatialreference.org/ref/sr-org/7483/">EPSG:3857</a>
+projection yourself (either using
+<code>leaflet::projectRasterForLeaflet</code> or using another GIS
+library or program) and call <code>addRasterImage</code> with
+<code>project = FALSE</code>.</p>
+<p>Be sure that your pre-projected raster layer is tagged with an
+accurate extent and CRS, as these values are still needed to place the
+image in the proper position on the map.</p>
 </div>
 <div id="coloring" class="section level3">
 <h3>Coloring</h3>
-<p>In order to render the <code>RasterLayer</code> as an image, each cell value must be converted to an RGB(A) color. You can specify the color scale using the <code>colors</code> argument, which accepts a variety of color specifications:</p>
+<p>In order to render the <code>RasterLayer</code> as an image, each
+cell value must be converted to an RGB(A) color. You can specify the
+color scale using the <code>colors</code> argument, which accepts a
+variety of color specifications:</p>
 <ul>
-<li>The name of a <a href="http://colorbrewer2.org/">Color Brewer 2</a> palette. If no <code>colors</code> argument is provided, then <code>"Spectral"</code> is the default.</li>
-<li>A vector that represents the ordered list of colors to map to the data. Any color specification that is accepted by <code>grDevices::col2rgb</code> can be used, including <code>"#RRGGBB"</code> and <code>"#RRGGBBAA"</code> forms. Example: <code>colors = c("#E0F3DB", "#A8DDB5", "#43A2CA")</code>.</li>
-<li>A color scaling function, like those detailed in the <a href="colors.html">Colors</a> topic. For example: <code>colors = colorBin("Greens", domain = NULL, bins = 5, na.color = "transparent")</code>.</li>
+<li>The name of a <a href="http://colorbrewer2.org/">Color Brewer 2</a>
+palette. If no <code>colors</code> argument is provided, then
+<code>"Spectral"</code> is the default.</li>
+<li>A vector that represents the ordered list of colors to map to the
+data. Any color specification that is accepted by
+<code>grDevices::col2rgb</code> can be used, including
+<code>"#RRGGBB"</code> and <code>"#RRGGBBAA"</code> forms. Example:
+<code>colors = c("#E0F3DB", "#A8DDB5", "#43A2CA")</code>.</li>
+<li>A color scaling function, like those detailed in the <a
+href="colors.html">Colors</a> topic. For example:
+<code>colors = colorBin("Greens", domain = NULL, bins = 5, na.color = "transparent")</code>.</li>
 </ul>
 </div>
 <div id="example" class="section level3">
@@ -305,18 +323,12 @@ leaflet() %&gt;% addTiles() %&gt;%
   addRasterImage(r, colors = pal, opacity = 0.8) %&gt;%
   addLegend(pal = pal, values = values(r),
     title = &quot;Surface temp&quot;)</code></pre>
-<pre><code>## Warning in showSRID(uprojargs, format = &quot;PROJ&quot;, multiline = &quot;NO&quot;, prefer_proj
-## = prefer_proj): Discarded ellps WGS 84 in CRS definition: +proj=merc +a=6378137
+<pre><code>## Warning in showSRID(uprojargs, format = &quot;PROJ&quot;, multiline = &quot;NO&quot;, prefer_proj =
+## prefer_proj): Discarded ellps WGS 84 in Proj4 definition: +proj=merc +a=6378137
 ## +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null
 ## +wktext +no_defs +type=crs</code></pre>
 <pre><code>## Warning in showSRID(uprojargs, format = &quot;PROJ&quot;, multiline = &quot;NO&quot;, prefer_proj =
-## prefer_proj): Discarded datum World Geodetic System 1984 in CRS definition</code></pre>
-<pre><code>## Warning in showSRID(uprojargs, format = &quot;PROJ&quot;, multiline = &quot;NO&quot;, prefer_proj
-## = prefer_proj): Discarded ellps WGS 84 in CRS definition: +proj=merc +a=6378137
-## +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +nadgrids=@null
-## +wktext +no_defs +type=crs</code></pre>
-<pre><code>## Warning in showSRID(uprojargs, format = &quot;PROJ&quot;, multiline = &quot;NO&quot;, prefer_proj =
-## prefer_proj): Discarded datum World Geodetic System 1984 in CRS definition</code></pre>
+## prefer_proj): Discarded datum World Geodetic System 1984 in Proj4 definition</code></pre>
 <div id="htmlwidget-562da05387aef08f69fb" style="width:100%;height:216px;" class="leaflet html-widget"></div>
 <script type="application/json" data-for="htmlwidget-562da05387aef08f69fb">{
   "x": {
@@ -333,7 +345,7 @@ leaflet() %&gt;% addTiles() %&gt;%
       {
         "method": "addTiles",
         "args": [
-          "//{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+          "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
           null,
           null,
           {
@@ -349,7 +361,7 @@ leaflet() %&gt;% addTiles() %&gt;%
             "opacity": 1,
             "zIndex": 1,
             "detectRetina": false,
-            "attribution": "&copy; <a href=\"http://openstreetmap.org\">OpenStreetMap<\/a> contributors, <a href=\"http://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA<\/a>"
+            "attribution": "&copy; <a href=\"https://openstreetmap.org\">OpenStreetMap<\/a> contributors, <a href=\"https://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA<\/a>"
           }
         ]
       },
@@ -363,7 +375,7 @@ leaflet() %&gt;% addTiles() %&gt;%
               -87.891
             ],
             [
-              1.49999999999998,
+              1.5,
               -58.008
             ]
           ],
@@ -397,7 +409,7 @@ leaflet() %&gt;% addTiles() %&gt;%
       }
     ],
     "limits": {
-      "lat": [1.49999999999998, 29.5],
+      "lat": [1.5, 29.5],
       "lng": [-87.891, -58.008]
     }
   },
@@ -445,7 +457,7 @@ $(document).ready(function () {
 
 $(document).ready(function () {
   $('.tabset-dropdown > .nav-tabs > li').click(function () {
-    $(this).parent().toggleClass('nav-tabs-open')
+    $(this).parent().toggleClass('nav-tabs-open');
   });
 });
 </script>

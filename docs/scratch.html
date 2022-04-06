@@ -11,20 +11,27 @@
 
 
 
-<title>scratch.utf8</title>
+<title>scratch.knit</title>
 
 <script src="libs/header-attrs/header-attrs.js"></script>
-<script src="libs/jquery/jquery.min.js"></script>
+<script src="libs/jquery/jquery-3.6.0.min.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link href="libs/bootstrap/css/flatly.min.css" rel="stylesheet" />
 <script src="libs/bootstrap/js/bootstrap.min.js"></script>
 <script src="libs/bootstrap/shim/html5shiv.min.js"></script>
 <script src="libs/bootstrap/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
 <script src="libs/navigation/tabsets.js"></script>
 <link href="libs/highlightjs/default.css" rel="stylesheet" />
 <script src="libs/highlightjs/highlight.js"></script>
-<link href="libs/anchor-sections/anchor-sections.css" rel="stylesheet" />
-<script src="libs/anchor-sections/anchor-sections.js"></script>
 <script src="libs/htmlwidgets/htmlwidgets.js"></script>
 <link href="libs/leaflet/leaflet.css" rel="stylesheet" />
 <script src="libs/leaflet/leaflet.js"></script>
@@ -44,11 +51,6 @@
     </style>
 
 <style type="text/css">code{white-space: pre;}</style>
-<style type="text/css">
-  pre:not([class]) {
-    background-color: white;
-  }
-</style>
 <script type="text/javascript">
 if (window.hljs) {
   hljs.configure({languages: []});
@@ -61,32 +63,7 @@ if (window.hljs) {
 
 
 
-<style type="text/css">
-h1 {
-  font-size: 34px;
-}
-h1.title {
-  font-size: 38px;
-}
-h2 {
-  font-size: 30px;
-}
-h3 {
-  font-size: 24px;
-}
-h4 {
-  font-size: 18px;
-}
-h5 {
-  font-size: 16px;
-}
-h6 {
-  font-size: 12px;
-}
-.table th:not([align]) {
-  text-align: left;
-}
-</style>
+
 
 
 
@@ -96,10 +73,6 @@ h6 {
   max-width: 940px;
   margin-left: auto;
   margin-right: auto;
-}
-code {
-  color: inherit;
-  background-color: rgba(0, 0, 0, 0.04);
 }
 img {
   max-width:100%;
@@ -116,6 +89,9 @@ button.code-folding-btn:focus {
 summary {
   display: list-item;
 }
+pre code {
+  padding: 0;
+}
 </style>
 
 
@@ -128,7 +104,6 @@ summary {
   max-height: 500px;
   min-height: 44px;
   overflow-y: auto;
-  background: white;
   border: 1px solid #ddd;
   border-radius: 4px;
 }
@@ -258,7 +233,7 @@ summary {
   </div>
   <div class="col-sm-9 content-body">
 
-<div class="fluid-row" id="header">
+<div id="header">
 
 
 
@@ -266,16 +241,18 @@ summary {
 </div>
 
 
-<div id="section" class="section level2">
-<h2>—</h2>
-</div>
 <div id="shiny" class="section level2">
 <h2>Shiny</h2>
-<p>There are two wrapper functions <code>leafletOutput()</code> and <code>renderLeaflet()</code> in this package for using Leaflet maps in <strong>shiny</strong>. The function <code>leafletProxy()</code> allows you to manipulate a map after it has been rendered.</p>
+<p>There are two wrapper functions <code>leafletOutput()</code> and
+<code>renderLeaflet()</code> in this package for using Leaflet maps in
+<strong>shiny</strong>. The function <code>leafletProxy()</code> allows
+you to manipulate a map after it has been rendered.</p>
 </div>
 <div id="ui-layers" class="section level1">
 <h1>UI Layers</h1>
-<p>The UI elements markers and popups are supported via <code>addMarkers()</code> and <code>addPopups()</code>, respectively. In the example below, we add a marker with a custom icon, and a popup:</p>
+<p>The UI elements markers and popups are supported via
+<code>addMarkers()</code> and <code>addPopups()</code>, respectively. In
+the example below, we add a marker with a custom icon, and a popup:</p>
 <pre class="r"><code>leaflet() %&gt;% addTiles() %&gt;%
   addMarkers(174.7690922, -36.8523071, icon = icons(
     iconUrl = &#39;http://cran.rstudio.com/Rlogo.jpg&#39;,
@@ -298,7 +275,7 @@ summary {
       {
         "method": "addTiles",
         "args": [
-          "//{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+          "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
           null,
           null,
           {
@@ -314,7 +291,7 @@ summary {
             "opacity": 1,
             "zIndex": 1,
             "detectRetina": false,
-            "attribution": "&copy; <a href=\"http://openstreetmap.org\">OpenStreetMap<\/a> contributors, <a href=\"http://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA<\/a>"
+            "attribution": "&copy; <a href=\"https://openstreetmap.org\">OpenStreetMap<\/a> contributors, <a href=\"https://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA<\/a>"
           }
         ]
       },
@@ -393,8 +370,14 @@ summary {
 </div>
 <div id="raster-layers" class="section level1">
 <h1>Raster Layers</h1>
-<p>Currently tile layers are supported via <code>addTiles()</code>. By default, the OpenStreetMap tiles are used, and you can certainly use other tiles of your choice.</p>
-<p>A live demo of many tile sets is available <a href="http://leaflet-extras.github.io/leaflet-providers/preview/index.html">here</a>. Note that some tile set providers require you to register. See the <a href="https://github.com/leaflet-extras/leaflet-providers">project page</a> for more information.</p>
+<p>Currently tile layers are supported via <code>addTiles()</code>. By
+default, the OpenStreetMap tiles are used, and you can certainly use
+other tiles of your choice.</p>
+<p>A live demo of many tile sets is available <a
+href="http://leaflet-extras.github.io/leaflet-providers/preview/index.html">here</a>.
+Note that some tile set providers require you to register. See the <a
+href="https://github.com/leaflet-extras/leaflet-providers">project
+page</a> for more information.</p>
 <pre class="r"><code>leaflet() %&gt;%
   addTiles(
     &#39;http://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}&#39;,
@@ -449,7 +432,18 @@ summary {
 </div>
 <div id="vector-layers" class="section level1">
 <h1>Vector Layers</h1>
-<p>Vector layers contain elements of vector graphics, such as circles, rectangles, and polylines, etc. All vector layer functions have the arguments <code>lng</code> and <code>lat</code>, with additional arguments specifying the attributes of the graphical elements. Note the terminology is slightly different with R graphics. For example, the border of elements is controlled by the argument <code>stroke</code> (e.g., <code>leaflet::addRectangles(stroke = FALSE)</code> is like <code>graphics::rect(border = NA)</code>), the <code>color</code> argument only specifies the color of the border (in base R, <code>col</code>/<code>color</code> often means the <em>fill</em> color), and the <code>weight</code> argument is like <code>lwd</code> in base R graphics.</p>
+<p>Vector layers contain elements of vector graphics, such as circles,
+rectangles, and polylines, etc. All vector layer functions have the
+arguments <code>lng</code> and <code>lat</code>, with additional
+arguments specifying the attributes of the graphical elements. Note the
+terminology is slightly different with R graphics. For example, the
+border of elements is controlled by the argument <code>stroke</code>
+(e.g., <code>leaflet::addRectangles(stroke = FALSE)</code> is like
+<code>graphics::rect(border = NA)</code>), the <code>color</code>
+argument only specifies the color of the border (in base R,
+<code>col</code>/<code>color</code> often means the <em>fill</em>
+color), and the <code>weight</code> argument is like <code>lwd</code> in
+base R graphics.</p>
 <pre class="r"><code>set.seed(123)
 m = leaflet() %&gt;% addTiles()
 rand_lng = function(n = 10) rnorm(n, -93.65, .01)
@@ -473,7 +467,7 @@ m %&gt;% addCircles(rand_lng(50), rand_lat(50), radius = runif(50, 10, 200))</co
       {
         "method": "addTiles",
         "args": [
-          "//{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+          "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
           null,
           null,
           {
@@ -489,7 +483,7 @@ m %&gt;% addCircles(rand_lng(50), rand_lat(50), radius = runif(50, 10, 200))</co
             "opacity": 1,
             "zIndex": 1,
             "detectRetina": false,
-            "attribution": "&copy; <a href=\"http://openstreetmap.org\">OpenStreetMap<\/a> contributors, <a href=\"http://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA<\/a>"
+            "attribution": "&copy; <a href=\"https://openstreetmap.org\">OpenStreetMap<\/a> contributors, <a href=\"https://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA<\/a>"
           }
         ]
       },
@@ -557,7 +551,7 @@ m %&gt;% addCircleMarkers(rand_lng(50), rand_lat(50), color = &#39;#ff0000&#39;)
       {
         "method": "addTiles",
         "args": [
-          "//{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+          "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
           null,
           null,
           {
@@ -573,7 +567,7 @@ m %&gt;% addCircleMarkers(rand_lng(50), rand_lat(50), color = &#39;#ff0000&#39;)
             "opacity": 1,
             "zIndex": 1,
             "detectRetina": false,
-            "attribution": "&copy; <a href=\"http://openstreetmap.org\">OpenStreetMap<\/a> contributors, <a href=\"http://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA<\/a>"
+            "attribution": "&copy; <a href=\"https://openstreetmap.org\">OpenStreetMap<\/a> contributors, <a href=\"https://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA<\/a>"
           }
         ]
       },
@@ -641,7 +635,7 @@ m %&gt;% addCircleMarkers(rand_lng(50), rand_lat(50), color = &#39;#ff0000&#39;)
       {
         "method": "addTiles",
         "args": [
-          "//{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+          "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
           null,
           null,
           {
@@ -657,7 +651,7 @@ m %&gt;% addCircleMarkers(rand_lng(50), rand_lat(50), color = &#39;#ff0000&#39;)
             "opacity": 1,
             "zIndex": 1,
             "detectRetina": false,
-            "attribution": "&copy; <a href=\"http://openstreetmap.org\">OpenStreetMap<\/a> contributors, <a href=\"http://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA<\/a>"
+            "attribution": "&copy; <a href=\"https://openstreetmap.org\">OpenStreetMap<\/a> contributors, <a href=\"https://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA<\/a>"
           }
         ]
       },
@@ -729,7 +723,7 @@ m %&gt;% addRectangles(
       {
         "method": "addTiles",
         "args": [
-          "//{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+          "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
           null,
           null,
           {
@@ -745,7 +739,7 @@ m %&gt;% addRectangles(
             "opacity": 1,
             "zIndex": 1,
             "detectRetina": false,
-            "attribution": "&copy; <a href=\"http://openstreetmap.org\">OpenStreetMap<\/a> contributors, <a href=\"http://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA<\/a>"
+            "attribution": "&copy; <a href=\"https://openstreetmap.org\">OpenStreetMap<\/a> contributors, <a href=\"https://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA<\/a>"
           }
         ]
       },
@@ -816,7 +810,7 @@ m %&gt;% addPolylines(rand_lng(50), rand_lat(50), fill = FALSE)</code></pre>
       {
         "method": "addTiles",
         "args": [
-          "//{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+          "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
           null,
           null,
           {
@@ -832,7 +826,7 @@ m %&gt;% addPolylines(rand_lng(50), rand_lat(50), fill = FALSE)</code></pre>
             "opacity": 1,
             "zIndex": 1,
             "detectRetina": false,
-            "attribution": "&copy; <a href=\"http://openstreetmap.org\">OpenStreetMap<\/a> contributors, <a href=\"http://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA<\/a>"
+            "attribution": "&copy; <a href=\"https://openstreetmap.org\">OpenStreetMap<\/a> contributors, <a href=\"https://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA<\/a>"
           }
         ]
       },
@@ -912,7 +906,7 @@ m %&gt;% addPolygons(
       {
         "method": "addTiles",
         "args": [
-          "//{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+          "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
           null,
           null,
           {
@@ -928,7 +922,7 @@ m %&gt;% addPolygons(
             "opacity": 1,
             "zIndex": 1,
             "detectRetina": false,
-            "attribution": "&copy; <a href=\"http://openstreetmap.org\">OpenStreetMap<\/a> contributors, <a href=\"http://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA<\/a>"
+            "attribution": "&copy; <a href=\"https://openstreetmap.org\">OpenStreetMap<\/a> contributors, <a href=\"https://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA<\/a>"
           }
         ]
       },
@@ -1005,7 +999,11 @@ m %&gt;% addPolygons(
 </div>
 <div id="other-layers" class="section level1">
 <h1>Other Layers</h1>
-<p><a href="http://geojson.org">GeoJSON</a> is a JSON format for encoding geographic data structures such as points, lines, and polygons. The function <code>addGeoJSON()</code> allows us to add a GeoJSON layer to the map, and the layer data is normally represented as an R list. For example, the GeoJSON data</p>
+<p><a href="http://geojson.org">GeoJSON</a> is a JSON format for
+encoding geographic data structures such as points, lines, and polygons.
+The function <code>addGeoJSON()</code> allows us to add a GeoJSON layer
+to the map, and the layer data is normally represented as an R list. For
+example, the GeoJSON data</p>
 <pre class="javascript"><code>var MPoint = {
   &quot;type&quot;: &quot;MultiPoint&quot;,
   &quot;coordinates&quot;: [ [100.0, 0.0], [101.0, 1.0] ]
@@ -1015,8 +1013,12 @@ m %&gt;% addPolygons(
   type = &#39;MultiPoint&#39;,
   coordinates = rbind(c(100.0, 0.0), c(101.0, 1.0))
 )</code></pre>
-<p>You can pass this list to <code>addGeoJSON()</code> to draw two points on the map.</p>
-<p>For a GeoJSON feature layer, you can use the <code>style</code> element in the <code>properties</code> list to define its style, and the <code>popup</code> element in <code>properties</code> to define the popup text. Here is an example:</p>
+<p>You can pass this list to <code>addGeoJSON()</code> to draw two
+points on the map.</p>
+<p>For a GeoJSON feature layer, you can use the <code>style</code>
+element in the <code>properties</code> list to define its style, and the
+<code>popup</code> element in <code>properties</code> to define the
+popup text. Here is an example:</p>
 <pre class="r"><code>m = leaflet() %&gt;% addCircles(lat = 1:26, lng = 1:26, popup = LETTERS)
 shapes = list(
   list(
@@ -1042,10 +1044,8 @@ shapes = list(
       })))
     )
   )
-)</code></pre>
-<pre><code>## Warning in seq.default(0, 2 * pi, length = 10): partial argument match of
-## &#39;length&#39; to &#39;length.out&#39;</code></pre>
-<pre class="r"><code>m %&gt;% addGeoJSON(shapes)</code></pre>
+)
+m %&gt;% addGeoJSON(shapes)</code></pre>
 <div id="htmlwidget-7ce6ee426e138be93a89" style="width:100%;height:216px;" class="leaflet html-widget"></div>
 <script type="application/json" data-for="htmlwidget-7ce6ee426e138be93a89">{
   "x": {
@@ -1215,7 +1215,7 @@ $(document).ready(function () {
 
 $(document).ready(function () {
   $('.tabset-dropdown > .nav-tabs > li').click(function () {
-    $(this).parent().toggleClass('nav-tabs-open')
+    $(this).parent().toggleClass('nav-tabs-open');
   });
 });
 </script>

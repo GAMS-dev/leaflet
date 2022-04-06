@@ -152,7 +152,7 @@ groupOptions <- function(map, group, zoomLevels = NULL) {
 #' @export
 addTiles <- function(
   map,
-  urlTemplate = "//{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+  urlTemplate = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
   attribution = NULL,
   layerId = NULL,
   group = NULL,
@@ -162,8 +162,8 @@ addTiles <- function(
   options$attribution <- attribution
   if (missing(urlTemplate) && is.null(options$attribution))
     options$attribution <- paste(
-      "&copy; <a href=\"http://openstreetmap.org\">OpenStreetMap</a>",
-      "contributors, <a href=\"http://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA</a>"
+      "&copy; <a href=\"https://openstreetmap.org\">OpenStreetMap</a>",
+      "contributors, <a href=\"https://creativecommons.org/licenses/by-sa/2.0/\">CC-BY-SA</a>"
     )
   invokeMethod(map, data, "addTiles", urlTemplate, layerId, group,
     options)
@@ -659,7 +659,7 @@ addLabelOnlyMarkers <- function(
     map = map, lng = lng, lat = lat, layerId = layerId,
     group = group,
     icon = makeIcon(
-      iconUrl = system.file("htmlwidgets/lib/rstudio_leaflet/images/1px.png", package = "leaflet"),
+      iconUrl = system_file("htmlwidgets/lib/rstudio_leaflet/images/1px.png", package = "leaflet"),
       iconWidth = 1, iconHeight = 1),
       label = label,
       labelOptions = labelOptions,
@@ -676,7 +676,8 @@ markerClusterDependencies <- function() {
     htmltools::htmlDependency(
       "leaflet-markercluster",
       "1.0.5",
-      system.file("htmlwidgets/plugins/Leaflet.markercluster", package = "leaflet"),
+      "htmlwidgets/plugins/Leaflet.markercluster",
+      package = "leaflet",
       script = c(
         "leaflet.markercluster.js",
         "leaflet.markercluster.freezable.js",

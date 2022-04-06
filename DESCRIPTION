@@ -1,7 +1,7 @@
 Package: leaflet
 Type: Package
 Title: Create Interactive Web Maps with the JavaScript 'Leaflet' Library (adjusted for use in MIRO to remove GPL-2 dependencies)
-Version: 2.0.4.999
+Version: 2.1.1.999
 Authors@R: c(
       person("Joe", "Cheng", email = "joe@rstudio.com", role = c("aut", "cre")),
       person("Bhaskar", "Karambelkar", role = c("aut")),
@@ -60,7 +60,8 @@ Suggests:
     R6,
     RJSONIO,
     purrr,
-    testthat (>= 3.0.0)
+    testthat (>= 3.0.0),
+    s2
 RoxygenNote: 7.1.2
 Encoding: UTF-8
 LazyData: true

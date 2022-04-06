@@ -3,8 +3,9 @@ leafletProviderDependencies <- function() {
     get_providers_html_dependency(),
     htmltools::htmlDependency(
       "leaflet-providers-plugin",
-      packageVersion("leaflet"),
-      system.file("htmlwidgets/plugins/leaflet-providers-plugin", package = "leaflet"),
+      get_package_version("leaflet"),
+      "htmlwidgets/plugins/leaflet-providers-plugin",
+      package = "leaflet",
       script = "leaflet-providers-plugin.js"
     )
   )
@@ -14,7 +15,7 @@ leafletProviderDependencies <- function() {
 #'
 #' @param map the map to add the tile layer to
 #' @param provider the name of the provider (see
-#'   \url{http://leaflet-extras.github.io/leaflet-providers/preview/} and
+#'   \url{https://leaflet-extras.github.io/leaflet-providers/preview/} and
 #'   \url{https://github.com/leaflet-extras/leaflet-providers})
 #' @param layerId the layer id to assign
 #' @param group the name of the group the newly created layers should belong to
@@ -66,7 +67,7 @@ providerTileOptions <- function(errorTileUrl = "", noWrap = FALSE,
 #' List of all providers with their variations
 #'
 #' @format A list of characters
-#' @source \url{https://github.com/leaflet-extras/leaflet-providers/blob/main/leaflet-providers.js}
+#' @source \url{https://github.com/leaflet-extras/leaflet-providers/blob/0a9e27f8c6c26956b4e78c26e1945d748e3c2869/leaflet-providers.js}
 #'
 #' @name providers
 #' @export providers
