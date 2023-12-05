@@ -39,13 +39,10 @@ leafletCRS(
 )
 }
 \arguments{
-\item{data}{a data object. Currently supported objects are matrices, data
-frames, spatial objects from the \pkg{sp} package
-(\code{SpatialPoints}, \code{SpatialPointsDataFrame}, \code{Polygon},
-\code{Polygons}, \code{SpatialPolygons}, \code{SpatialPolygonsDataFrame},
-\code{Line}, \code{Lines}, \code{SpatialLines}, and
-\code{SpatialLinesDataFrame}), and
-spatial data frames from the \pkg{sf} package.}
+\item{data}{a data object. Currently supported objects are matrix, data
+frame, spatial data from the \pkg{sf} package,
+\code{SpatVector} from the \pkg{terra} package, and the Spatial*
+objects from the \pkg{sp} package that represent points, lines, or polygons.}
 
 \item{width}{the width of the map}
 
@@ -116,11 +113,11 @@ formulae will be evaluated in the \code{data}.
 }
 \section{Functions}{
 \itemize{
-\item \code{leafletOptions}: Options for map creation
+\item \code{leafletOptions()}: Options for map creation
 
-\item \code{leafletCRS}: class to create a custom CRS
+\item \code{leafletCRS()}: class to create a custom CRS
+
 }}
-
 \examples{
 # !formatR
 library(leaflet)
@@ -281,5 +278,5 @@ m \%>\% addCircleMarkers(~lng, ~lat, radius = ~size,
 \seealso{
 \code{\link{leafletCRS}} for creating a custom CRS.
 
-See \url{https://leafletjs.com/reference-1.3.4.html#map-option} for details and more options.
+See \url{https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#map-option} for details and more options.
 }

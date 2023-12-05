@@ -39,13 +39,11 @@ leafletSizingPolicy <- function(
 #' we may add a circle layer to the map by \code{leaflet(data) \%>\%
 #' addCircles(lat = ~latitude, lng = ~longtitude)}, where the variables in the
 #' formulae will be evaluated in the \code{data}.
-#' @param data a data object. Currently supported objects are matrices, data
-#'   frames, spatial objects from the \pkg{sp} package
-#'   (\code{SpatialPoints}, \code{SpatialPointsDataFrame}, \code{Polygon},
-#'   \code{Polygons}, \code{SpatialPolygons}, \code{SpatialPolygonsDataFrame},
-#'   \code{Line}, \code{Lines}, \code{SpatialLines}, and
-#'   \code{SpatialLinesDataFrame}), and
-#'   spatial data frames from the \pkg{sf} package.
+#' @param data a data object. Currently supported objects are matrix, data
+#' frame, spatial data from the \pkg{sf} package,
+#' \code{SpatVector} from the \pkg{terra} package, and the Spatial*
+#' objects from the \pkg{sp} package that represent points, lines, or polygons.
+#'
 #' @param width the width of the map
 #' @param height the height of the map
 #' @param padding the padding of the map
@@ -90,7 +88,8 @@ leaflet <- function(data = NULL, width = NULL, height = NULL,
       }
       widget
     },
-    elementId = elementId
+    elementId = elementId,
+    dependencies = leafletBindingDependencies()
   )
 
   if (crosstalk::is.SharedData(data)) {
@@ -147,7 +146,7 @@ mapOptions <- function(map, zoomToLimits = c("always", "first", "never")) {
 #' @param preferCanvas Whether leaflet.js Paths should be rendered on a Canvas renderer.
 #' @param ... other options used for leaflet.js map creation.
 #' @describeIn leaflet Options for map creation
-#' @seealso See \url{https://leafletjs.com/reference-1.3.4.html#map-option} for details and more options.
+#' @seealso See \url{https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#map-option} for details and more options.
 #' @export
 leafletOptions <- function(
   minZoom = NULL,

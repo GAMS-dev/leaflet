@@ -46,7 +46,7 @@ addProviderTiles <- function(
 #' @param
 #' errorTileUrl,noWrap,opacity,zIndex,updateWhenIdle,detectRetina
 #' the tile layer options; see
-#' \url{https://leafletjs.com/reference-1.3.4.html#tilelayer}
+#' \url{https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#tilelayer}
 #' @param ... named parameters to add to the options
 #' @rdname addProviderTiles
 #' @export
@@ -89,7 +89,19 @@ NULL
 # Active binding added in zzz.R
 "providers.src"
 
+# Active binding added in zzz.R
+"providers.dep"
+
 get_providers_html_dependency <- function() {
+  if (is.null(providers.dep)) {
+    return(create_temp_providers_html_dependency())
+  }
+
+  providers.dep
+}
+
+create_temp_providers_html_dependency <- function() {
+  # for compatibility with older versions of leaflet.providers
   tmpfile <- file.path(tempdir(), paste0("leaflet-providers_", providers.version_num, ".js"))
 
   if (!file.exists(tmpfile)) {
