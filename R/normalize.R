@@ -35,20 +35,33 @@ metaData.data.frame <- function(obj) obj
 metaData.list <- function(obj) obj
 
 
-#' Given a data object and lng/lat arguments (which may be NULL [meaning infer
-#' from data], formula [which should be evaluated with respect to the data], or
-#' vector data [which should be used as-is]) return a lng/lat data frame.
+#' Normalize data to a data frame or Spatial object.
+#'
+#' Given a data object and lng/lat arguments (which may be `NULL`)
+#' \[meaning infer from data\], formula \[which should be evaluated with respect to the data\], or
+#' vector data \[which should be used as-is\]) return a lng/lat data frame.
+#'
 #' @param data map data
-#' @param lng longitude
-#' @param lat latitude
+#' @param lng,lat longitude and latitude
 #' @param missingLng whether lng is missing
 #' @param missingLat whether lat is missing
 #' @param funcName Name of calling function (for logging)
+#' @returns
+#' * `derivePoints()` returns a lng/lat data frame.
+#' * `derivePolygons()` returns a list with bbox attributes.
 #' @export
+#' @keywords internal
 derivePoints <- function(data, lng = NULL, lat = NULL,
                          missingLng = missing(lng),
                          missingLat = missing(lat),
                          funcName = "f") {
+  # If is legacy sp object, transform to sf.
+  is_sp <- tryCatch(identical(attr(class(data), "package"), "sp"), error = function(e) FALSE)
+  if (!is.null(data) && is_sp) {
+    rlang::check_installed("sp")
+    # transform object to sf if possible
+    data <- maybe_as_sf(data)
+  }
   if (missingLng || missingLat) {
     if (is.null(data)) {
       stop("Point data not found; please provide ", funcName,
@@ -65,15 +78,7 @@ derivePoints <- function(data, lng = NULL, lat = NULL,
   validateCoords(lng, lat, funcName)
 }
 
-#' Given a data object and lng/lat arguments (which may be NULL [meaning infer
-#' from data], formula [which should be evaluated with respect to the data], or
-#' vector data [which should be used as-is]) return a spatial object
-#' @param data map data
-#' @param lng longitude
-#' @param lat latitude
-#' @param missingLng whether lng is missing
-#' @param missingLat whether lat is missing
-#' @param funcName Name of calling function (for logging)
+#' @rdname derivePoints
 #' @export
 derivePolygons <- function(data, lng = NULL, lat = NULL,
                            missingLng = missing(lng),
@@ -82,6 +87,14 @@ derivePolygons <- function(data, lng = NULL, lat = NULL,
   if (missingLng != missingLat) {
     stop(funcName, " must be called with both lng and lat, or with neither.")
   }
+  # If is legacy sp object, transform to sf.
+  is_sp <- tryCatch(identical(attr(class(data), "package"), "sp"), error = function(e) FALSE)
+  if (!is.null(data) && is_sp) {
+    rlang::check_installed("sp")
+    # transform object to sf if possible
+    data <- maybe_as_sf(data)
+  }
+
   if (missingLng) {
     if (is.null(data)) {
       stop("Polygon data not found; please provide ", funcName,
@@ -200,7 +213,7 @@ checkMatrix <- function(x) {
 # - to_ring
 #
 # Each of the specific sp/sf classes need only implement whichever ONE of those
-# actually makes sense (e.g. to_multipolygon_list.sfc,
+# actually makes sense (e.g., to_multipolygon_list.sfc,
 # to_multipolygon.MULTIPOLYGON, to_polygon.POLYGON, to_ring.LINESTRING). The
 # higher-level polygonData wrappers will simply call to_multipolygon_list(x),
 # and the default implementations of those methods will fall through to the next

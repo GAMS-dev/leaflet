@@ -13,13 +13,13 @@ leafletMiniMapDependencies <- function() {
   )
 }
 
-#' Add a minimap to the Map
-#' \url{https://github.com/Norkart/Leaflet-MiniMap}
+#' Add a minimap to the map
 #'
+#' @seealso <https://github.com/Norkart/Leaflet-MiniMap>
 #' @param map a map widget object
 #' @param position The standard Leaflet.Control position parameter,
 #'    used like all the other controls.
-#' Defaults to "bottomright".
+#'    Defaults to `"bottomright"`.
 #' @param width  The width of the minimap in pixels. Defaults to 150.
 #' @param height The height of the minimap in pixels. Defaults to 150.
 #' @param collapsedWidth The width of the toggle marker and the minimap
@@ -39,17 +39,17 @@ leafletMiniMapDependencies <- function() {
 #' @param zoomAnimation Sets whether the minimap should have an animated zoom.
 #'    (Will cause it to lag a bit after the movement of the main map.)
 #'    Defaults to false.
-#' @param toggleDisplay Sets whether the minimap should have a button to minimise it.
+#' @param toggleDisplay Sets whether the minimap should have a button to minimize it.
 #'    Defaults to false.
 #' @param autoToggleDisplay Sets whether the minimap should hide automatically,
 #'    if the parent map bounds does not fit within the minimap bounds.
 #'    Especially useful when 'zoomLevelFixed' is set.
 #' @param minimized Sets whether the minimap should start in a minimized position.
 #' @param aimingRectOptions Sets the style of the aiming rectangle by passing in
-#'    a Path.Options (\url{https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#path-options}) object.
+#'    a Path.Options (<https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#path-options>) object.
 #'    (Clickable will always be overridden and set to false.)
 #' @param shadowRectOptions Sets the style of the aiming shadow rectangle by passing in
-#'    a Path.Options (\url{https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#path-option}) object.
+#'    a Path.Options (<https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#path-option>) object.
 #'    (Clickable will always be overridden and set to false.)
 #' @param strings Overrides the default strings allowing for translation.
 #' @param tiles URL for tiles or one of the pre-defined providers.
@@ -61,7 +61,7 @@ leafletMiniMapDependencies <- function() {
 #'   addMiniMap()
 #' leaf
 #'
-#' @seealso \code{\link{providers}}
+#' @seealso [providers()]
 #' @export
 addMiniMap <- function(
   map,

@@ -18,7 +18,7 @@ visible, or \code{TRUE} to display at all zoom levels}
 Change options on layer groups. Currently the only option is to control what
 zoom levels a layer group will be displayed at. The \code{zoomLevels} option
 is not compatible with \link[=addLayersControl]{layers control}; do not both
-assign a group to zoom levels and use it with \code{addLayersControl}.
+assign a group to zoom levels and use it with \code{addLayersControl()}.
 }
 \examples{
 pal <- colorQuantile("YlOrRd", quakes$mag)
@@ -29,7 +29,7 @@ leaflet() \%>\%
   addMarkers(data = quakes, group = "basic") \%>\%
   # When zoomed in, we'll show circles at the base of each marker whose
   # radius and color reflect the magnitude
-  addProviderTiles(providers$Stamen.TonerLite, group = "detail") \%>\%
+  addProviderTiles(providers$Esri.WorldTopoMap, group = "detail") \%>\%
   addCircleMarkers(data = quakes, group = "detail", fillOpacity = 0.5,
     radius = ~mag * 5, color = ~pal(mag), stroke = FALSE) \%>\%
   # Set the detail group to only appear when zoomed in

@@ -5,7 +5,7 @@
 \alias{breweries91}
 \title{Selected breweries in Franconia}
 \format{
-\code{sp::SpatialPointsDataFrame}
+\code{sf} object
 }
 \description{
 Selected breweries in Franconia (zip code starting with 91...)
@@ -16,3 +16,9 @@ subset of a larger database that was compiled by students at the
 University of Marburg for a seminar called
 "The Geography of Beer, sustainability in the food industry"
 }
+\seealso{
+Other built in datasets: 
+\code{\link{atlStorms2005}},
+\code{\link{gadmCHE}}
+}
+\concept{built in datasets}

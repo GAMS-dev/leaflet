@@ -1,6 +1,28 @@
 # leaflet (development version)
 
+# leaflet 2.2.3
+
+* `{leaflet}` is now licensed under the MIT license (was GPL-2) (#958).
+
+* `{leaflet}` no longer install `{sp}` by default and attempts to convert object to sf internally before creating a map and warns when it fails conversion (@olivroy, #942).
+
+* The `breweries91`, `atlStorms2005`, and `gadmCHE` datasets are now `{sf}` objects (@olivroy, #944).
+
+* `{leaflet}` now requires R 3.5 and above (@olivroy, #944).
+
+* Color palette improvements. All color palette functions now support all `{viridisLite}` palettes ("magma", "inferno", "plasma", "viridis", "cividis", "rocket", "mako", and "turbo") (@jack-davison, #924).
+
+* Updated vignettes to replace `{sp}`/`{raster}` usage with `{sf}`/`{terra}` and their corresponding examples. (@jack-davison, #928)
+
+* `addProviderTiles()` will now error if the chosen `provider` does not match any currently loaded provider (by default, those in `providers`). This behaviour can be toggled off by setting the new `check` argument to `FALSE` (@jack-davison, #929)
+
+# leaflet 2.2.2
+
 * Fixed #893: Correctly call `terra::crs()` when checking the CRS of a `SpatVector` object in `pointData()` or `polygonData()` (thanks @mkoohafkan, #894).
+* `{leaflet}` now has a brand new pkgdown site (@olivroy, #902)
+* Replace `{viridis}` dependency by `{viridisLite}` (@olivroy, #897)
+
+* `addRasterImage` now takes `options = gridOptions()`, so that arbitrary Leaflet layer options can be controlled. (#692)
 
 # leaflet 2.2.1
 
@@ -46,7 +68,7 @@
 
 - Enable JS function literals (wrapped in `htmlwidgets::JS()`) to be included in arguments to methods invoked on `leafletProxy` objects. (JS function literals could already be included with methods invoked on `leaflet` objects, so this change just brings `leafletProxy` to parity.) (#420)
 
-- Add missing CSS rule to show `<img>` in right-pane and left-pane (rstudio/rmarkdown/issues#1949, #770)
+- Add missing CSS rule to show `<img>` in right-pane and left-pane (rstudio/rmarkdown#1949, #770)
 
 - Allow for _hidden_ but not suspended leaflet maps to queue calls (such as add raster images) until they are rendered. If a new leaflet map is created, all pending calls are removed. (#771)
 
@@ -131,7 +153,7 @@
 
 ## Bug fixes and features
 
-- Relative protocols are used where possible when adding tiles (#526). In RStudio 1.1.x on linux and windows, a known issue of 'https://' routes fail to load, but works within browsers (rstudio/rstudio#2661).
+- Relative protocols are used where possible when adding tiles (#526). In RStudio 1.1.x on Linux and Windows, a known issue of 'https://' routes fail to load, but works within browsers (rstudio/rstudio#2661).
 
 - Added more providers for `addProviderTiles()`: "OpenStreetMap.CH", "OpenInfraMap", "OpenInfraMap.Power", "OpenInfraMap.Telecom", "OpenInfraMap.Petroleum", "OpenInfraMap.Water", "OpenPtMap", "OpenRailwayMap", "OpenFireMap", "SafeCast". (4aea447)
 
@@ -202,7 +224,7 @@
 - Color palette functions now support reversing the order in which colors are
   used, via reverse=TRUE.
 
-- `colorFactor` no longer interpolates qualitative RColorBrewer palettes,
+- `colorFactor()` no longer interpolates qualitative RColorBrewer palettes,
   unless the number of factor levels being mapped exceeds the number of colors
   in the specified RColorBrewer palette. (Issue #300)
 
@@ -215,7 +237,7 @@
 - When used with `leafletProxy`, `fitBounds` did not return its input object as
   output, so magrittr chains would break after `fitBounds` was called.
 
-- Add addMeasure()/removeMeasure() functions to allow users to measure lines and
+- Add `addMeasure()`/`removeMeasure()` functions to allow users to measure lines and
   areas, via the leaflet-measure plugin by @ljagis. (PR #171. Thanks, Kenton
   Russell!)
 

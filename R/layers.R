@@ -1,7 +1,9 @@
 #' Evaluate list members that are formulae, using the map data as the environment
-#' (if provided, otherwise the formula environment)
+#'
+#' Evaluates if provided. Otherwise, the formula environment is evaluated.
 #' @param list with members as formulae
 #' @param data map data
+#' @keywords internal
 #' @export
 evalFormula <- function(list, data) {
   evalAll <- function(x) {
@@ -23,14 +25,16 @@ evalFormula <- function(list, data) {
 # least they are the same shape as the Spatial bounding boxes).
 
 #' Notifies the map of new latitude/longitude of items of interest on the map
-# So that we can expand the limits (i.e. bounding box). We will use this as the
+# So that we can expand the limits (i.e., bounding box). We will use this as the
 # initial view if the user doesn't explicitly specify bounds using fitBounds.
 #' @param map map object
 #' @param lat vector of latitudes
 #' @param lng vector of longitudes
 #' @export
 expandLimits <- function(map, lat, lng) {
-  if (is.null(map$x$limits)) map$x$limits <- list()
+  if (is.null(map$x$limits)) {
+    map$x$limits <- list()
+  }
 
   # We remove NA's and check the lengths so we never call range() with an empty
   # set of arguments (or all NA's), which will cause a warning.
@@ -38,20 +42,28 @@ expandLimits <- function(map, lat, lng) {
   lat <- lat[is.finite(lat)]
   lng <- lng[is.finite(lng)]
 
-  if (length(lat) > 0) map$x$limits$lat <- range(map$x$limits$lat, lat)
-  if (length(lng) > 0) map$x$limits$lng <- range(map$x$limits$lng, lng)
+  if (length(lat) > 0) {
+    map$x$limits$lat <- range(map$x$limits$lat, lat)
+  }
+  if (length(lng) > 0) {
+    map$x$limits$lng <- range(map$x$limits$lng, lng)
+  }
 
   map
 }
 
-#' Same as expandLimits, but takes a polygon (that presumably has a bbox attr)
+#' Notifies the map of polygons of interest on the map
+#'
+#' Same as `expandLimits()`, but takes a polygon (that presumably has a bbox attr)
 #' rather than lat/lng.
 #' @param map map object
 #' @param poly A spatial object representing a polygon.
 #' @export
 expandLimitsBbox <- function(map, poly) {
   bbox <- attr(poly, "bbox", exact = TRUE)
-  if (is.null(bbox)) stop("Polygon data had no bbox")
+  if (is.null(bbox)) {
+    stop("Polygon data had no bbox")
+  }
   expandLimits(map, bbox[2, ], bbox[1, ])
 }
 
@@ -72,19 +84,19 @@ bboxAdd <- function(a, b) {
 #' @rdname remove
 #' @export
 clearGroup <- function(map, group) {
-  invokeMethod(map, getMapData(map), "clearGroup", group);
+  invokeMethod(map, getMapData(map), "clearGroup", group)
 }
 
 #' Show or hide layer groups
 #'
 #' Hide groups of layers without removing them from the map entirely. Groups are
-#' created using the \code{group} parameter that is included on most layer
+#' created using the `group` parameter that is included on most layer
 #' adding functions.
 #'
 #' @param map the map to modify
 #' @param group character vector of one or more group names to show or hide
 #'
-#' @seealso \code{\link{addLayersControl}} to allow users to show/hide layer
+#' @seealso [addLayersControl()] to allow users to show/hide layer
 #'   groups interactively
 #'
 #' @export
@@ -101,14 +113,14 @@ hideGroup <- function(map, group) {
 #' Set options on layer groups
 #'
 #' Change options on layer groups. Currently the only option is to control what
-#' zoom levels a layer group will be displayed at. The \code{zoomLevels} option
-#' is not compatible with \link[=addLayersControl]{layers control}; do not both
-#' assign a group to zoom levels and use it with \code{addLayersControl}.
+#' zoom levels a layer group will be displayed at. The `zoomLevels` option
+#' is not compatible with [layers control][addLayersControl()]; do not both
+#' assign a group to zoom levels and use it with `addLayersControl()`.
 #'
 #' @param map the map to modify
 #' @param group character vector of one or more group names to set options on
 #' @param zoomLevels numeric vector of zoom levels at which group(s) should be
-#'   visible, or \code{TRUE} to display at all zoom levels
+#'   visible, or `TRUE` to display at all zoom levels
 #'
 #' @examples
 #' pal <- colorQuantile("YlOrRd", quakes$mag)
@@ -119,7 +131,7 @@ hideGroup <- function(map, group) {
 #'   addMarkers(data = quakes, group = "basic") %>%
 #'   # When zoomed in, we'll show circles at the base of each marker whose
 #'   # radius and color reflect the magnitude
-#'   addProviderTiles(providers$Stamen.TonerLite, group = "detail") %>%
+#'   addProviderTiles(providers$Esri.WorldTopoMap, group = "detail") %>%
 #'   addCircleMarkers(data = quakes, group = "detail", fillOpacity = 0.5,
 #'     radius = ~mag * 5, color = ~pal(mag), stroke = FALSE) %>%
 #'   # Set the detail group to only appear when zoomed in
@@ -127,9 +139,15 @@ hideGroup <- function(map, group) {
 #'
 #' @export
 groupOptions <- function(map, group, zoomLevels = NULL) {
- if (is.null(zoomLevels)) # Default to TRUE if nothing specified.
+  if (is.null(zoomLevels)) {
+    # Default to TRUE if nothing specified.
     zoomLevels <- TRUE
-  invokeMethod(map, getMapData(map), "setGroupOptions", group,
+  }
+  invokeMethod(
+    map,
+    getMapData(map),
+    "setGroupOptions",
+    group,
     list(zoomLevels = zoomLevels)
   )
 }
@@ -142,12 +160,12 @@ groupOptions <- function(map, group, zoomLevels = NULL) {
 #' @param attribution the attribution text of the tile layer (HTML)
 #' @param options a list of extra options for tile layers, popups, paths
 #'   (circles, rectangles, polygons, ...), or other map elements
-#' @return the new \code{map} object
-#' @seealso \code{\link{tileOptions}}, \code{\link{WMSTileOptions}},
-#'   \code{\link{popupOptions}}, \code{\link{markerOptions}},
-#'   \code{\link{pathOptions}}
+#' @return the new `map` object
+#' @seealso [tileOptions()], [WMSTileOptions()],
+#'   [popupOptions()], [markerOptions()],
+#'   [pathOptions()]
 #' @references The Leaflet API documentation:
-#'   \url{https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html}
+#'   <https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html>
 #' @describeIn map-layers Add a tile layer to the map
 #' @export
 addTiles <- function(
@@ -160,13 +178,13 @@ addTiles <- function(
   data = getMapData(map)
 ) {
   options$attribution <- attribution
-  if (missing(urlTemplate) && is.null(options$attribution))
+  if (missing(urlTemplate) && is.null(options$attribution)) {
     options$attribution <- paste(
       "&copy; <a href=\"https://openstreetmap.org/copyright/\">OpenStreetMap</a>, ",
       "<a href=\"https://opendatacommons.org/licenses/odbl/\">ODbL</a>"
     )
-  invokeMethod(map, data, "addTiles", urlTemplate, layerId, group,
-    options)
+  }
+  invokeMethod(map, data, "addTiles", urlTemplate, layerId, group, options)
 }
 
 epsg4326 <- "+proj=longlat +datum=WGS84 +no_defs"
@@ -175,59 +193,61 @@ epsg3857 <- "+proj=merc +a=6378137 +b=6378137 +lat_ts=0.0 +lon_0=0.0 +x_0=0.0 +y
 
 #' Add a raster image as a layer
 #'
-#' Create an image overlay from a \code{RasterLayer} or a \code{SpatRaster}
-#' object. \emph{This is only suitable for small to medium sized rasters},
+#' Create an image overlay from a `RasterLayer` or a `SpatRaster`
+#' object. *This is only suitable for small to medium sized rasters*,
 #' as the entire image will be embedded into the HTML page (or passed over
 #' the websocket in a Shiny context).
 #'
-#' The \code{maxBytes} parameter serves to prevent you from accidentally
+#' The `maxBytes` parameter serves to prevent you from accidentally
 #' embedding an excessively large amount of data into your htmlwidget. This
 #' value is compared to the size of the final compressed image (after the raster
 #' has been projected, colored, and PNG encoded, but before base64 encoding is
-#' applied). Set \code{maxBytes} to \code{Inf} to disable this check, but be
+#' applied). Set `maxBytes` to `Inf` to disable this check, but be
 #' aware that very large rasters may not only make your map a large download but
 #' also may cause the browser to become slow or unresponsive.
 #'
-#' To reduce the size of a SpatRaster, you can use \code{\link[terra]{spatSample}}
-#' as in \code{x = spatSample(x, 100000, method="regular", as.raster=TRUE)}. With
-#' a \code{RasterLayer} you can use \code{\link[raster]{sampleRegular}} as in
-#' \code{sampleRegular(x, 100000, asRaster=TRUE)}.
+#' To reduce the size of a SpatRaster, you can use [terra::spatSample()]
+#' as in `x = spatSample(x, 100000, method="regular", as.raster=TRUE)`. With
+#' a `RasterLayer` you can use [raster::sampleRegular()] as in
+#' `sampleRegular(x, 100000, asRaster=TRUE)`.
 #'
-#' By default, the \code{addRasterImage} function will project the raster data
-#' \code{x} to the Pseudo-Mercator projection (EPSG:3857). This can be a
+#' By default, `addRasterImage()` will project the raster data
+#' `x` to the Pseudo-Mercator projection (EPSG:3857). This can be a
 #' time-consuming operation for even moderately sized rasters; although it is much
 #' faster for SpatRasters than for RasterLayers.
 #' If you are repeatedly adding a particular raster to your Leaflet
 #' maps, you can perform the projection ahead of time using
-#' \code{projectRasterForLeaflet()}, and call \code{addRasterImage} with
-#' \code{project = FALSE}.
+#' `projectRasterForLeaflet()`, and call `addRasterImage()` with
+#' `project = FALSE`.
 #'
 #' @param map a map widget object
-#' @param x a \code{\link[terra]{SpatRaster}} or a \code{RasterLayer} object--see \code{\link[raster]{raster}}
-#' @param colors the color palette (see \code{\link{colorNumeric}}) or function
+#' @param x a [terra::SpatRaster()] or a `RasterLayer` object--see [raster::raster()]
+#' @param colors the color palette (see [colorNumeric()]) or function
 #'   to use to color the raster values (hint: if providing a function, set
-#'   \code{na.color} to \code{"#00000000"} to make \code{NA} areas transparent).
-#'   The palette is ignored if \code{x} is a SpatRaster with a color table or if
+#'   `na.color` to `"#00000000"` to make `NA` areas transparent).
+#'   The palette is ignored if `x` is a SpatRaster with a color table or if
 #'   it has RGB channels.
 #' @param opacity the base opacity of the raster, expressed from 0 to 1
 #' @param attribution the HTML string to show as the attribution for this layer
 #' @param layerId the layer id
 #' @param group the name of the group this raster image should belong to (see
-#'   the same parameter under \code{\link{addTiles}})
-#' @param project if \code{TRUE}, automatically project \code{x} to the map
-#'   projection expected by Leaflet (\code{EPSG:3857}); if \code{FALSE}, it's
-#'   the caller's responsibility to ensure that \code{x} is already projected,
-#'   and that \code{extent(x)} is expressed in WGS84 latitude/longitude
+#'   the same parameter under [addTiles()])
+#' @param project if `TRUE`, automatically project `x` to the map
+#'   projection expected by Leaflet (`EPSG:3857`); if `FALSE`, it's
+#'   the caller's responsibility to ensure that `x` is already projected,
+#'   and that `extent(x)` is expressed in WGS84 latitude/longitude
 #'   coordinates
 #' @param method the method used for computing values of the new, projected raster image.
-#'   \code{"bilinear"} (the default) is appropriate for continuous data,
-#'   \code{"ngb"} - nearest neighbor - is appropriate for categorical data.
-#'   Ignored if \code{project = FALSE}. See \code{\link{projectRaster}} for details.
+#'   `"bilinear"` (the default) is appropriate for continuous data,
+#'   `"ngb"` - nearest neighbor - is appropriate for categorical data.
+#'   Ignored if `project = FALSE`. See [raster::projectRaster()] for details.
 #' @param maxBytes the maximum number of bytes to allow for the projected image
 #'   (before base64 encoding); defaults to 4MB.
+#' @param options a list of additional options, intended to be provided by
+#'   a call to [gridOptions()]
 #' @template data-getMapData
 #'
-#' @seealso \code{\link{addRasterLegend}} for an easy way to add a legend for a
+#' @seealso [addRasterLegend()] for an easy way to add a legend for a
 #'   SpatRaster with a color table.
 #'
 #' @examples
@@ -254,12 +274,13 @@ addRasterImage <- function(
   project = TRUE,
   method = c("auto", "bilinear", "ngb"),
   maxBytes = 4 * 1024 * 1024,
+  options = gridOptions(),
   data = getMapData(map)
 ) {
   if (inherits(x, "SpatRaster")) {
     addRasterImage_SpatRaster(
-      map=map,
-      x=x,
+      map = map,
+      x = x,
       colors = colors,
       opacity = opacity,
       attribution = attribution,
@@ -268,12 +289,13 @@ addRasterImage <- function(
       project = project,
       method = method,
       maxBytes = maxBytes,
+      options = options,
       data = data
     )
   } else if (inherits(x, "RasterLayer")) {
     addRasterImage_RasterLayer(
-      map=map,
-      x=x,
+      map = map,
+      x = x,
       colors = colors,
       opacity = opacity,
       attribution = attribution,
@@ -282,6 +304,7 @@ addRasterImage <- function(
       project = project,
       method = method,
       maxBytes = maxBytes,
+      options = options,
       data = data
     )
   } else {
@@ -320,7 +343,6 @@ addRasterImage <- function(
 #'   addRasterImage(rr, opacity = 0.75) %>%
 #'   addRasterLegend(rr, opacity = 0.75)
 #'
-#' @md
 #' @export
 addRasterLegend <- function(map, x, layer = 1, ...) {
   stopifnot(inherits(x, "SpatRaster"))
@@ -331,20 +353,26 @@ addRasterLegend <- function(map, x, layer = 1, ...) {
   # color_info <- base::subset(color_info, value %in% terra::values(x))
   x <- x[[layer]]
 
-
   # Retrieve the color table from the layer. If one doesn't exist, that means
   # the raster was colored some other way, like using colorFactor or something,
   # and the regular addLegend() is designed for those cases.
   ct <- terra::coltab(x)[[1]]
   if (is.null(ct)) {
-    stop("addRasterLegend() can only be used on layers with color tables (see ?terra::coltab). Otherwise, use addLegend().")
+    stop(
+      "addRasterLegend() can only be used on layers with color tables (see ?terra::coltab). Otherwise, use addLegend()."
+    )
   }
 
   # Create a data frame that has value and color columns
   # Extract the colors in #RRGGBBAA format
   color_info <- data.frame(
     value = ct[[1]],
-    color = grDevices::rgb(ct$red / 255, ct$green / 255, ct$blue / 255, ct$alpha / 255)
+    color = grDevices::rgb(
+      ct$red / 255,
+      ct$green / 255,
+      ct$blue / 255,
+      ct$alpha / 255
+    )
   )
 
   lvls <- terra::levels(x)[[1]]
@@ -377,7 +405,6 @@ addRasterLegend <- function(map, x, layer = 1, ...) {
 }
 
 
-
 addRasterImage_RasterLayer <- function(
   map,
   x,
@@ -389,9 +416,11 @@ addRasterImage_RasterLayer <- function(
   project = TRUE,
   method = c("auto", "bilinear", "ngb"),
   maxBytes = 4 * 1024 * 1024,
+  options = gridOptions(),
   data = getMapData(map)
 ) {
-
+  options$opacity <- opacity
+  options$attribution <- attribution
 
   raster_is_factor <- raster::is.factor(x)
   method <- match.arg(method)
@@ -421,20 +450,36 @@ addRasterImage_RasterLayer <- function(
   if (!is.function(colors)) {
     if (method == "ngb") {
       # 'factors'
-      colors <- colorFactor(colors, domain = NULL, na.color = "#00000000", alpha = TRUE)
+      colors <- colorFactor(
+        colors,
+        domain = NULL,
+        na.color = "#00000000",
+        alpha = TRUE
+      )
     } else {
       # 'numeric'
-      colors <- colorNumeric(colors, domain = NULL, na.color = "#00000000", alpha = TRUE)
+      colors <- colorNumeric(
+        colors,
+        domain = NULL,
+        na.color = "#00000000",
+        alpha = TRUE
+      )
     }
   }
 
-  tileData <- raster::values(projected) %>% colors() %>% col2rgb(alpha = TRUE) %>% as.raw()
+  tileData <- raster::values(projected) %>%
+    colors() %>%
+    col2rgb(alpha = TRUE) %>%
+    as.raw()
   dim(tileData) <- c(4, ncol(projected), nrow(projected))
   pngData <- png::writePNG(tileData)
   if (length(pngData) > maxBytes) {
     stop(
-      "Raster image too large; ", length(pngData), " bytes is greater than maximum ",
-      maxBytes, " bytes"
+      "Raster image too large; ",
+      length(pngData),
+      " bytes is greater than maximum ",
+      maxBytes,
+      " bytes"
     )
   }
   uri <- xfun::base64_uri(pngData, "image/png")
@@ -444,7 +489,16 @@ addRasterImage_RasterLayer <- function(
     list(raster::ymin(bounds), raster::xmax(bounds))
   )
 
-  invokeMethod(map, data, "addRasterImage", uri, latlng, opacity, attribution, layerId, group) %>%
+  invokeMethod(
+    map,
+    data,
+    "addRasterImage",
+    uri,
+    latlng,
+    layerId,
+    group,
+    options
+  ) %>%
     expandLimits(
       c(raster::ymin(bounds), raster::ymax(bounds)),
       c(raster::xmin(bounds), raster::xmax(bounds))
@@ -462,14 +516,16 @@ addRasterImage_SpatRaster <- function(
   project = TRUE,
   method = c("auto", "bilinear", "ngb"),
   maxBytes = 4 * 1024 * 1024,
+  options = gridOptions(),
   data = getMapData(map)
 ) {
-  if (!is_installed("terra", "1.6-3")) { # for terra::has.RGB()
-    stop(
-      "`addRasterImage()` for SpatRaster objects requires {terra} 1.6-3 or higher",
-      call. = FALSE
-    )
-  }
+  rlang::check_installed(
+    "terra (>= 1.6-3)",
+    reason = "to use addRasterImage() for SpatRaster objects."
+  ) # for terra::has.RGB()
+
+  options$opacity <- opacity
+  options$attribution <- attribution
 
   if (terra::has.RGB(x)) {
     # RGB(A) channels to color table
@@ -486,7 +542,9 @@ addRasterImage_SpatRaster <- function(
   has_colors <- !is.null(ctab)
 
   method <- match.arg(method)
-  if (method == "ngb") method = "near"
+  if (method == "ngb") {
+    method = "near"
+  }
   if (method == "auto") {
     if (raster_is_factor || has_colors) {
       method <- "near"
@@ -498,21 +556,23 @@ addRasterImage_SpatRaster <- function(
   bounds <- terra::ext(
     terra::project(
       terra::project(
-        terra::as.points(terra::ext(x), crs=terra::crs(x)),
-        epsg3857),
-      epsg4326)
+        terra::as.points(terra::ext(x), crs = terra::crs(x)),
+        epsg3857
+      ),
+      epsg4326
+    )
   )
-## can't the above be simplified to this?
-#  bounds <- terra::ext(
-#    terra::project(
-#        terra::as.points(terra::ext(x), crs=terra::crs(x)),
-#        epsg4326)
-#  )
+  ## can't the above be simplified to this?
+  #  bounds <- terra::ext(
+  #    terra::project(
+  #        terra::as.points(terra::ext(x), crs=terra::crs(x)),
+  #        epsg4326)
+  #  )
 
   if (project) {
     # if we should project the data
     x <- projectRasterForLeaflet(x, method)
-    if (method=="bilinear") {
+    if (method == "bilinear") {
       has_colors <- FALSE
     }
   }
@@ -522,23 +582,46 @@ addRasterImage_SpatRaster <- function(
       # 'factors'
       domain <- NULL
       if (has_colors) {
-        colors <- rgb(ctab[,2], ctab[,3], ctab[,4], ctab[,5], maxColorValue=255)
-        domain <- ctab[,1]
+        colors <- rgb(
+          ctab[, 2],
+          ctab[, 3],
+          ctab[, 4],
+          ctab[, 5],
+          maxColorValue = 255
+        )
+        domain <- ctab[, 1]
       }
-      colors <- colorFactor(colors, domain = domain, na.color = "#00000000", alpha = TRUE)
+      colors <- colorFactor(
+        colors,
+        domain = domain,
+        na.color = "#00000000",
+        alpha = TRUE
+      )
     } else {
       # 'numeric'
-      colors <- colorNumeric(colors, domain = NULL, na.color = "#00000000", alpha = TRUE)
+      colors <- colorNumeric(
+        colors,
+        domain = NULL,
+        na.color = "#00000000",
+        alpha = TRUE
+      )
     }
   }
 
-  tileData <- terra::values(x) %>% as.vector() %>% colors() %>% col2rgb(alpha = TRUE) %>% as.raw()
+  tileData <- terra::values(x) %>%
+    as.vector() %>%
+    colors() %>%
+    col2rgb(alpha = TRUE) %>%
+    as.raw()
   dim(tileData) <- c(4, ncol(x), nrow(x))
   pngData <- png::writePNG(tileData)
   if (length(pngData) > maxBytes) {
     stop(
-      "Raster image too large; ", length(pngData), " bytes is greater than maximum ",
-      maxBytes, " bytes"
+      "Raster image too large; ",
+      length(pngData),
+      " bytes is greater than maximum ",
+      maxBytes,
+      " bytes"
     )
   }
   uri <- xfun::base64_uri(pngData, "image/png")
@@ -548,7 +631,16 @@ addRasterImage_SpatRaster <- function(
     list(terra::ymin(bounds), terra::xmax(bounds))
   )
 
-  invokeMethod(map, data, "addRasterImage", uri, latlng, opacity, attribution, layerId, group) %>%
+  invokeMethod(
+    map,
+    data,
+    "addRasterImage",
+    uri,
+    latlng,
+    layerId,
+    group,
+    options
+  ) %>%
     expandLimits(
       c(terra::ymin(bounds), terra::ymax(bounds)),
       c(terra::xmin(bounds), terra::xmax(bounds))
@@ -556,21 +648,20 @@ addRasterImage_SpatRaster <- function(
 }
 
 
-
 #' @rdname addRasterImage
 #' @export
 projectRasterForLeaflet <- function(x, method) {
   if (inherits(x, "SpatRaster")) {
-    if (method=="ngb") {
+    if (method == "ngb") {
       method = "near"
     }
     terra::project(
       x,
-      y=epsg3857,
-      method=method
+      y = epsg3857,
+      method = method
     )
   } else {
-    raster_is_factor <- raster::is.factor(x);
+    raster_is_factor <- raster::is.factor(x)
     projected <- raster::projectRaster(
       x,
       raster::projectExtent(x, crs = sp::CRS(epsg3857)),
@@ -583,7 +674,6 @@ projectRasterForLeaflet <- function(x, method) {
     } else {
       projected
     }
-
   }
 }
 
@@ -606,8 +696,8 @@ clearImages <- function(map) {
 #' @param
 #' minZoom,maxZoom,maxNativeZoom,tileSize,subdomains,errorTileUrl,tms,noWrap,zoomOffset,zoomReverse,zIndex,unloadInvisibleTiles,updateWhenIdle,detectRetina
 #' the tile layer options; see
-#' \url{https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#tilelayer}
-#' @param ... extra options passed to underlying Javascript object constructor.
+#' <https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#tilelayer>
+#' @param ... extra options passed to underlying JavaScript object constructor.
 #' @describeIn map-options Options for tile layers
 #' @export
 tileOptions <- function(
@@ -629,39 +719,68 @@ tileOptions <- function(
   ...
 ) {
   filterNULL(list(
-    minZoom = minZoom, maxZoom = maxZoom, maxNativeZoom = maxNativeZoom,
-    tileSize = tileSize, subdomains = subdomains, errorTileUrl = errorTileUrl,
-    tms = tms, noWrap = noWrap,
-    zoomOffset = zoomOffset, zoomReverse = zoomReverse, opacity = opacity,
-    zIndex = zIndex, unloadInvisibleTiles = unloadInvisibleTiles,
-    updateWhenIdle = updateWhenIdle, detectRetina = detectRetina,
+    minZoom = minZoom,
+    maxZoom = maxZoom,
+    maxNativeZoom = maxNativeZoom,
+    tileSize = tileSize,
+    subdomains = subdomains,
+    errorTileUrl = errorTileUrl,
+    tms = tms,
+    noWrap = noWrap,
+    zoomOffset = zoomOffset,
+    zoomReverse = zoomReverse,
+    opacity = opacity,
+    zIndex = zIndex,
+    unloadInvisibleTiles = unloadInvisibleTiles,
+    updateWhenIdle = updateWhenIdle,
+    detectRetina = detectRetina,
+    ...
+  ))
+}
+
+#' @describeIn map-options Options for grid layers
+#' @export
+gridOptions <- function(
+  tileSize = 256,
+  updateWhenIdle = NULL,
+  zIndex = 1,
+  minZoom = 0,
+  maxZoom = NULL,
+  ...
+) {
+  filterNULL(list(
+    tileSize = tileSize,
+    updateWhenIdle = updateWhenIdle,
+    zIndex = zIndex,
+    minZoom = minZoom,
+    maxZoom = maxZoom,
     ...
   ))
 }
 
 #' Remove elements from a map
 #'
-#' Remove one or more features from a map, identified by \code{layerId}; or,
+#' Remove one or more features from a map, identified by `layerId`; or,
 #' clear all features of the given type or group.
 #'
-#' @note When used with a \code{\link{leaflet}}() map object, these functions
+#' @note When used with a [leaflet][leaflet()] map object, these functions
 #'   don't actually remove the features from the map object, but simply add an
 #'   operation that will cause those features to be removed after they are
-#'   added. In other words, if you add a polygon \code{"foo"} and the call
-#'   \code{removeShape("foo")}, it's not smart enough to prevent the polygon
+#'   added. In other words, if you add a polygon `"foo"` and the call
+#'   `removeShape("foo")`, it's not smart enough to prevent the polygon
 #'   from being added in the first place; instead, when the map is rendered, the
 #'   polygon will be added and then removed.
 #'
-#'   For that reason, these functions aren't that useful with \code{leaflet} map
-#'   objects and are really intended to be used with \code{\link{leafletProxy}}
+#'   For that reason, these functions aren't that useful with `leaflet` map
+#'   objects and are really intended to be used with [leafletProxy()]
 #'   instead.
 #'
 #'   WMS tile layers are extensions of tile layers, so they can also be removed
-#'   or cleared via \code{removeTiles()} or \code{clearTiles()}.
-#' @param map a map widget object, possibly created from \code{\link{leaflet}}()
-#'   but more likely from \code{\link{leafletProxy}}()
+#'   or cleared via `removeTiles()` or `clearTiles()`.
+#' @param map a map widget object, possibly created from [leaflet()]
+#'   but more likely from [leafletProxy()]
 #' @param layerId character vector; the layer id(s) of the item to remove
-#' @return the new \code{map} object
+#' @return the new `map` object
 #'
 #' @name remove
 #' @export
@@ -681,12 +800,19 @@ clearTiles <- function(map) {
 #' @describeIn map-layers Add a WMS tile layer to the map
 #' @export
 addWMSTiles <- function(
-  map, baseUrl, layerId = NULL, group = NULL,
-  options = WMSTileOptions(), attribution = NULL, layers = "",
+  map,
+  baseUrl,
+  layerId = NULL,
+  group = NULL,
+  options = WMSTileOptions(),
+  attribution = NULL,
+  layers = "",
   data = getMapData(map)
 ) {
- if (identical(layers, "")) {
-    stop("layers is a required argument with comma-separated list of WMS layers to show")
+  if (identical(layers, "")) {
+    stop(
+      "layers is a required argument with comma-separated list of WMS layers to show"
+    )
   }
   options$attribution <- attribution
   options$layers <- layers
@@ -694,61 +820,84 @@ addWMSTiles <- function(
 }
 
 #' @param styles comma-separated list of WMS styles
-#' @param format WMS image format (use \code{"image/png"} for layers with
+#' @param format WMS image format (use `"image/png"` for layers with
 #'   transparency)
-#' @param transparent if \code{TRUE}, the WMS service will return images with
+#' @param transparent if `TRUE`, the WMS service will return images with
 #'   transparency
 #' @param version version of the WMS service to use
 #' @param crs Coordinate Reference System to use for the WMS requests, defaults.
-#' @seealso \code{\link{leafletCRS}}
+#' @seealso [leafletCRS()]
 #'   to map CRS (don't change this if you're not sure what it means)
 #' @describeIn map-options Options for WMS tile layers
 #' @export
 WMSTileOptions <- function(
-  styles = "", format = "image/jpeg", transparent = FALSE, version = "1.1.1",
-  crs = NULL, ...
+  styles = "",
+  format = "image/jpeg",
+  transparent = FALSE,
+  version = "1.1.1",
+  crs = NULL,
+  ...
 ) {
   filterNULL(list(
-    styles = styles, format = format, transparent = transparent,
-    version = version, crs = crs, ...
+    styles = styles,
+    format = format,
+    transparent = transparent,
+    version = version,
+    crs = crs,
+    ...
   ))
 }
 
 #' @param lng a numeric vector of longitudes, or a one-sided formula of the form
-#'   \code{~x} where \code{x} is a variable in \code{data}; by default (if not
-#'   explicitly provided), it will be automatically inferred from \code{data} by
-#'   looking for a column named \code{lng}, \code{long}, or \code{longitude}
+#'   `~x` where `x` is a variable in `data`; by default (if not
+#'   explicitly provided), it will be automatically inferred from `data` by
+#'   looking for a column named `lng`, `long`, or `longitude`
 #'   (case-insensitively)
-#' @param lat a vector of latitudes or a formula (similar to the \code{lng}
-#'   argument; the names \code{lat} and \code{latitude} are used when guessing
-#'   the latitude column from \code{data})
+#' @param lat a vector of latitudes or a formula (similar to the `lng`
+#'   argument; the names `lat` and `latitude` are used when guessing
+#'   the latitude column from `data`)
 #' @param popup a character vector of the HTML content for the popups (you are
-#'   recommended to escape the text using \code{\link[htmltools]{htmlEscape}()}
+#'   recommended to escape the text using [htmltools::htmlEscape()]
 #'   for security reasons)
-#' @param popupOptions A Vector of \code{\link{popupOptions}} to provide popups
+#' @param popupOptions A Vector of [popupOptions()] to provide popups
 #' @param layerId the layer id
 #' @param group the name of the group the newly created layers should belong to
-#'   (for \code{\link{clearGroup}} and \code{\link{addLayersControl}} purposes).
+#'   (for [clearGroup()] and [addLayersControl()] purposes).
 #'   Human-friendly group names are permitted--they need not be short,
 #'   identifier-style names. Any number of layers and even different types of
-#'   layers (e.g. markers and polygons) can share the same group name.
+#'   layers (e.g., markers and polygons) can share the same group name.
 #' @template data-getMapData
 #' @describeIn map-layers Add popups to the map
 #' @export
 addPopups <- function(
-  map, lng = NULL, lat = NULL, popup, layerId = NULL, group = NULL,
+  map,
+  lng = NULL,
+  lat = NULL,
+  popup,
+  layerId = NULL,
+  group = NULL,
   options = popupOptions(),
   data = getMapData(map)
 ) {
   pts <- derivePoints(data, lng, lat, missing(lng), missing(lat), "addPopups")
-  invokeMethod(map, data, "addPopups", pts$lat, pts$lng, popup, layerId, group, options) %>%
+  invokeMethod(
+    map,
+    data,
+    "addPopups",
+    pts$lat,
+    pts$lng,
+    popup,
+    layerId,
+    group,
+    options
+  ) %>%
     expandLimits(pts$lat, pts$lng)
 }
 
 #' @param className a CSS class name set on an element
 #' @param
 #' maxWidth,minWidth,maxHeight,autoPan,keepInView,closeButton,closeOnClick
-#' popup options; see \url{https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#popup-option}
+#' popup options; see <https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#popup-option>
 #' @describeIn map-options Options for popups
 #' @export
 popupOptions <- function(
@@ -767,9 +916,15 @@ popupOptions <- function(
     zoomAnimationWarning()
   }
   filterNULL(list(
-    maxWidth = maxWidth, minWidth = minWidth, maxHeight = maxHeight,
-    autoPan = autoPan, keepInView = keepInView, closeButton = closeButton,
-    closeOnClick = closeOnClick, className = className, ...
+    maxWidth = maxWidth,
+    minWidth = minWidth,
+    maxHeight = maxHeight,
+    autoPan = autoPan,
+    keepInView = keepInView,
+    closeButton = closeButton,
+    closeOnClick = closeOnClick,
+    className = className,
+    ...
   ))
 }
 
@@ -792,7 +947,7 @@ clearPopups <- function(map) {
 #' they are intended to be plaintext.
 #'
 #' @param label A vector or list of plain characters or HTML (marked by
-#'   \code{\link[htmltools]{HTML}}), or a formula that resolves to such a value.
+#'   [htmltools::HTML()]), or a formula that resolves to such a value.
 #' @param data A data frame over which the formula is evaluated.
 #'
 #' @keywords internal
@@ -803,10 +958,13 @@ safeLabel <- function(label, data) {
   }
 
   label <- evalFormula(label, data)
- if (
-    ! (
+  if (
+    !(
       inherits(label, "html") ||
-      sum(sapply(label, function(x) {!inherits(x, "html")})) == 0 # nolint
+        sum(sapply(label, function(x) {
+          !inherits(x, "html")
+        })) ==
+          0 # nolint
     )
   ) {
     label <- htmltools::htmlEscape(label)
@@ -816,13 +974,13 @@ safeLabel <- function(label, data) {
 
 #' @param
 #' noHide,direction,offset,permanent
-#' label options; see \url{https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#tooltip-option}
-#' @param opacity Tooltip container opacity. Ranges from 0 to 1. Default value is \code{1} (different from leaflet.js \code{0.9}); see \url{https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#tooltip-opacity}
+#' label options; see <https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#tooltip-option>
+#' @param opacity Tooltip container opacity. Ranges from 0 to 1. Default value is `1` (different from leaflet.js `0.9`); see <https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#tooltip-opacity>
 #' @param textsize Change the text size of a single tooltip
 #' @param textOnly Display only the text, no regular surrounding box.
 #' @param style list of css style to be added to the tooltip
-#' @param zoomAnimation deprecated. See \url{https://github.com/Leaflet/Leaflet/blob/master/CHANGELOG.md#api-changes-5}
-#' @param sticky If true, the tooltip will follow the mouse instead of being fixed at the feature center. Default value is \code{TRUE} (different from leaflet.js \code{FALSE}); see \url{https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#tooltip-sticky}
+#' @param zoomAnimation deprecated. See <https://github.com/Leaflet/Leaflet/blob/master/CHANGELOG.md#api-changes-5>
+#' @param sticky If true, the tooltip will follow the mouse instead of being fixed at the feature center. Default value is `TRUE` (different from leaflet.js `FALSE`); see <https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#tooltip-sticky>
 #' @describeIn map-options Options for labels
 #' @export
 labelOptions <- function(
@@ -842,40 +1000,55 @@ labelOptions <- function(
   ...
 ) {
   # use old (Leaflet 0.7.x) clickable if provided
- if (!is.null(clickable) && interactive != clickable) interactive <- clickable
+  if (!is.null(clickable) && interactive != clickable) {
+    interactive <- clickable
+  }
   # use old noHide if provided
- if (!is.null(noHide) && permanent != noHide) permanent <- noHide
- if (!missing(zoomAnimation)) {
-   zoomAnimationWarning()
- }
-
+  if (!is.null(noHide) && permanent != noHide) {
+    permanent <- noHide
+  }
+  if (!missing(zoomAnimation)) {
+    zoomAnimationWarning()
+  }
 
   filterNULL(list(
-    interactive = interactive, permanent = permanent, direction = direction,
-    opacity = opacity, offset = offset,
-    textsize = textsize, textOnly = textOnly, style = style,
-    className = className, sticky = sticky, ...
+    interactive = interactive,
+    permanent = permanent,
+    direction = direction,
+    opacity = opacity,
+    offset = offset,
+    textsize = textsize,
+    textOnly = textOnly,
+    style = style,
+    className = className,
+    sticky = sticky,
+    ...
   ))
 }
 
 #' @param icon the icon(s) for markers; an icon is represented by an R list of
-#'   the form \code{list(iconUrl = "?", iconSize = c(x, y))}, and you can use
-#'   \code{\link{icons}()} to create multiple icons; note when you use an R list
+#'   the form `list(iconUrl = "?", iconSize = c(x, y))`, and you can use
+#'   [icons()] to create multiple icons; note when you use an R list
 #'   that contains images as local files, these local image files will be base64
 #'   encoded into the HTML page so the icon images will still be available even
 #'   when you publish the map elsewhere
 #' @param label a character vector of the HTML content for the labels
-#' @param labelOptions A Vector of \code{\link{labelOptions}} to provide label
-#' options for each label. Default \code{NULL}
-#' @param clusterOptions if not \code{NULL}, markers will be clustered using
-#'   \href{https://github.com/Leaflet/Leaflet.markercluster}{Leaflet.markercluster};
-#'    you can use \code{\link{markerClusterOptions}()} to specify marker cluster
+#' @param labelOptions A Vector of [labelOptions()] to provide label
+#' options for each label. Default `NULL`
+#' @param clusterOptions if not `NULL`, markers will be clustered using
+#'   [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster);
+#'    you can use [markerClusterOptions()] to specify marker cluster
 #'   options
 #' @param clusterId the id for the marker cluster layer
 #' @describeIn map-layers Add markers to the map
 #' @export
 addMarkers <- function(
-  map, lng = NULL, lat = NULL, layerId = NULL, group = NULL,
+  map,
+  lng = NULL,
+  lat = NULL,
+  layerId = NULL,
+  group = NULL,
+  icon = NULL,
   popup = NULL,
   popupOptions = NULL,
   label = NULL,
@@ -885,18 +1058,66 @@ addMarkers <- function(
   clusterId = NULL,
   data = getMapData(map)
 ) {
-  if (missing(labelOptions)) labelOptions <- labelOptions()
+  if (missing(labelOptions)) {
+    labelOptions <- labelOptions()
+  }
 
-  if (!is.null(clusterOptions))
+  if (!is.null(icon)) {
+    # If custom icons are specified, we need to 1) deduplicate any URLs/files,
+    # so we can efficiently send e.g., 1000 markers that all use the same 2
+    # icons; and 2) do base64 encoding on any local icon files (as opposed to
+    # URLs [absolute or relative] which will be left alone).
+
+    # If formulas are present, they must be evaluated first so we can pack the
+    # resulting values
+    icon <- evalFormula(list(icon), data)[[1]]
+
+    if (inherits(icon, "leaflet_icon_set")) {
+      icon <- iconSetToIcons(icon)
+    }
+
+    # Pack and encode each URL vector; this will be reversed on the client
+    icon$iconUrl <- b64EncodePackedIcons(packStrings(icon$iconUrl))
+    icon$iconRetinaUrl <- b64EncodePackedIcons(packStrings(icon$iconRetinaUrl))
+    icon$shadowUrl <- b64EncodePackedIcons(packStrings(icon$shadowUrl))
+    icon$shadowRetinaUrl <- b64EncodePackedIcons(packStrings(
+      icon$shadowRetinaUrl
+    ))
+
+    # if iconSize is of length 2 and there is one icon url, wrap the icon size in a list
+    if (length(icon$iconSize) == 2) {
+      if (is.numeric(icon$iconSize[[1]]) && is.numeric(icon$iconSize[[2]])) {
+        icon$iconSize <- list(icon$iconSize)
+      }
+    }
+
+    icon <- filterNULL(icon)
+  }
+
+  if (!is.null(clusterOptions)) {
     map$dependencies <- c(map$dependencies, markerClusterDependencies())
+  }
 
   pts <- derivePoints(data, lng, lat, missing(lng), missing(lat), "addMarkers")
   invokeMethod(
-    map, data, "addMarkers", pts$lat, pts$lng, icon, layerId, group, options,
-    popup, popupOptions, clusterOptions, clusterId,
-    safeLabel(label, data), labelOptions,
+    map,
+    data,
+    "addMarkers",
+    pts$lat,
+    pts$lng,
+    icon,
+    layerId,
+    group,
+    options,
+    popup,
+    popupOptions,
+    clusterOptions,
+    clusterId,
+    safeLabel(label, data),
+    labelOptions,
     getCrosstalkOptions(data)
-  ) %>% expandLimits(pts$lat, pts$lng)
+  ) %>%
+    expandLimits(pts$lat, pts$lng)
 }
 
 getCrosstalkOptions <- function(data) {
@@ -910,7 +1131,11 @@ getCrosstalkOptions <- function(data) {
 #' @describeIn map-layers Add Label only markers to the map
 #' @export
 addLabelOnlyMarkers <- function(
-  map, lng = NULL, lat = NULL, layerId = NULL, group = NULL,
+  map,
+  lng = NULL,
+  lat = NULL,
+  layerId = NULL,
+  group = NULL,
   icon = NULL,
   label = NULL,
   labelOptions = NULL,
@@ -919,21 +1144,34 @@ addLabelOnlyMarkers <- function(
   clusterId = NULL,
   data = getMapData(map)
 ) {
-  if (missing(labelOptions)) labelOptions <- labelOptions()
+  if (missing(labelOptions)) {
+    labelOptions <- labelOptions()
+  }
 
-  do.call(addMarkers, filterNULL(list(
-    map = map, lng = lng, lat = lat, layerId = layerId,
-    group = group,
-    icon = makeIcon(
-      iconUrl = system_file("htmlwidgets/lib/rstudio_leaflet/images/1px.png", package = "leaflet"),
-      iconWidth = 1, iconHeight = 1),
+  do.call(
+    addMarkers,
+    filterNULL(list(
+      map = map,
+      lng = lng,
+      lat = lat,
+      layerId = layerId,
+      group = group,
+      icon = makeIcon(
+        iconUrl = system_file(
+          "htmlwidgets/lib/rstudio_leaflet/images/1px.png",
+          package = "leaflet"
+        ),
+        iconWidth = 1,
+        iconHeight = 1
+      ),
       label = label,
       labelOptions = labelOptions,
       options = options,
       clusterOptions = clusterOptions,
       clusterId = clusterId,
       data = data
-  )))
+    ))
+  )
 }
 
 # Adds marker-cluster-plugin HTML dependency
@@ -956,7 +1194,7 @@ markerClusterDependencies <- function() {
 
 #' Make icon set
 #'
-#' @param ... icons created from \code{\link{makeIcon}()}
+#' @param ... icons created from [makeIcon()]
 #' @export
 #' @examples
 #'
@@ -972,8 +1210,11 @@ iconList <- function(...) {
     class = "leaflet_icon_set"
   )
   cls <- unlist(lapply(res, inherits, "leaflet_icon"))
-  if (any(!cls))
-    stop("Arguments passed to iconList() must be icon objects returned from makeIcon()")
+  if (any(!cls)) {
+    stop(
+      "Arguments passed to iconList() must be icon objects returned from makeIcon()"
+    )
+  }
   res
 }
 
@@ -1019,19 +1260,38 @@ iconSetToIcons <- function(x) {
 #' @inheritParams icons
 #'
 #' @export
-makeIcon <- function(iconUrl = NULL, iconRetinaUrl = NULL, iconWidth = NULL, iconHeight = NULL,
-  iconAnchorX = NULL, iconAnchorY = NULL, shadowUrl = NULL, shadowRetinaUrl = NULL,
-  shadowWidth = NULL, shadowHeight = NULL, shadowAnchorX = NULL, shadowAnchorY = NULL,
-  popupAnchorX = NULL, popupAnchorY = NULL, className = NULL) {
-
+makeIcon <- function(
+  iconUrl = NULL,
+  iconRetinaUrl = NULL,
+  iconWidth = NULL,
+  iconHeight = NULL,
+  iconAnchorX = NULL,
+  iconAnchorY = NULL,
+  shadowUrl = NULL,
+  shadowRetinaUrl = NULL,
+  shadowWidth = NULL,
+  shadowHeight = NULL,
+  shadowAnchorX = NULL,
+  shadowAnchorY = NULL,
+  popupAnchorX = NULL,
+  popupAnchorY = NULL,
+  className = NULL
+) {
   icon <- filterNULL(list(
-    iconUrl = iconUrl, iconRetinaUrl = iconRetinaUrl,
-    iconWidth = iconWidth, iconHeight = iconHeight,
-    iconAnchorX = iconAnchorX, iconAnchorY = iconAnchorY,
-    shadowUrl = shadowUrl, shadowRetinaUrl = shadowRetinaUrl,
-    shadowWidth = shadowWidth, shadowHeight = shadowHeight,
-    shadowAnchorX = shadowAnchorX, shadowAnchorY = shadowAnchorY,
-    popupAnchorX = popupAnchorX, popupAnchorY = popupAnchorY,
+    iconUrl = iconUrl,
+    iconRetinaUrl = iconRetinaUrl,
+    iconWidth = iconWidth,
+    iconHeight = iconHeight,
+    iconAnchorX = iconAnchorX,
+    iconAnchorY = iconAnchorY,
+    shadowUrl = shadowUrl,
+    shadowRetinaUrl = shadowRetinaUrl,
+    shadowWidth = shadowWidth,
+    shadowHeight = shadowHeight,
+    shadowAnchorX = shadowAnchorX,
+    shadowAnchorY = shadowAnchorY,
+    popupAnchorX = popupAnchorX,
+    popupAnchorY = popupAnchorY,
     className = className
   ))
   structure(icon, class = "leaflet_icon")
@@ -1039,17 +1299,17 @@ makeIcon <- function(iconUrl = NULL, iconRetinaUrl = NULL, iconWidth = NULL, ico
 
 #' Create a list of icon data
 #'
-#' An icon can be represented as a list of the form \code{list(iconUrl,
-#' iconSize, ...)}. This function is vectorized over its arguments to create a
-#' list of icon data. Shorter argument values will be re-cycled. \code{NULL}
+#' An icon can be represented as a list of the form `list(iconUrl,
+#' iconSize, ...)`. This function is vectorized over its arguments to create a
+#' list of icon data. Shorter argument values will be re-cycled. `NULL`
 #' values for these arguments will be ignored.
 #' @param iconUrl the URL or file path to the icon image
 #' @param iconRetinaUrl the URL or file path to a retina sized version of the
 #'   icon image
 #' @param iconWidth,iconHeight size of the icon image in pixels
 #' @param iconAnchorX,iconAnchorY the coordinates of the "tip" of the icon
-#'   (relative to its top left corner, i.e. the top left corner means
-#'   \code{iconAnchorX = 0} and \code{iconAnchorY = 0}), and the icon will be
+#'   (relative to its top left corner, i.e., the top left corner means
+#'   `iconAnchorX = 0` and `iconAnchorY = 0`), and the icon will be
 #'   aligned so that this point is at the marker's geographical location
 #' @param shadowUrl the URL or file path to the icon shadow image
 #' @param shadowRetinaUrl the URL or file path to the retina sized version of
@@ -1059,24 +1319,42 @@ makeIcon <- function(iconUrl = NULL, iconRetinaUrl = NULL, iconWidth = NULL, ico
 #' @param popupAnchorX,popupAnchorY the coordinates of the point from which
 #'   popups will "open", relative to the icon anchor
 #' @param className a custom class name to assign to both icon and shadow images
-#' @return A list of icon data that can be passed to the \code{icon} argument of
-#'   \code{\link{addMarkers}()}.
+#' @return A list of icon data that can be passed to the `icon` argument of
+#'   [addMarkers()].
 #' @export
 #' @example inst/examples/icons.R
 icons <- function(
-  iconUrl = NULL, iconRetinaUrl = NULL, iconWidth = NULL, iconHeight = NULL,
-  iconAnchorX = NULL, iconAnchorY = NULL, shadowUrl = NULL, shadowRetinaUrl = NULL,
-  shadowWidth = NULL, shadowHeight = NULL, shadowAnchorX = NULL, shadowAnchorY = NULL,
-  popupAnchorX = NULL, popupAnchorY = NULL, className = NULL
+  iconUrl = NULL,
+  iconRetinaUrl = NULL,
+  iconWidth = NULL,
+  iconHeight = NULL,
+  iconAnchorX = NULL,
+  iconAnchorY = NULL,
+  shadowUrl = NULL,
+  shadowRetinaUrl = NULL,
+  shadowWidth = NULL,
+  shadowHeight = NULL,
+  shadowAnchorX = NULL,
+  shadowAnchorY = NULL,
+  popupAnchorX = NULL,
+  popupAnchorY = NULL,
+  className = NULL
 ) {
   filterNULL(list(
-    iconUrl = iconUrl, iconRetinaUrl = iconRetinaUrl,
-    iconWidth = iconWidth, iconHeight = iconHeight,
-    iconAnchorX = iconAnchorX, iconAnchorY = iconAnchorY,
-    shadowUrl = shadowUrl, shadowRetinaUrl = shadowRetinaUrl,
-    shadowWidth = shadowWidth, shadowHeight = shadowHeight,
-    shadowAnchorX = shadowAnchorX, shadowAnchorY = shadowAnchorY,
-    popupAnchorX = popupAnchorX, popupAnchorY = popupAnchorY,
+    iconUrl = iconUrl,
+    iconRetinaUrl = iconRetinaUrl,
+    iconWidth = iconWidth,
+    iconHeight = iconHeight,
+    iconAnchorX = iconAnchorX,
+    iconAnchorY = iconAnchorY,
+    shadowUrl = shadowUrl,
+    shadowRetinaUrl = shadowRetinaUrl,
+    shadowWidth = shadowWidth,
+    shadowHeight = shadowHeight,
+    shadowAnchorX = shadowAnchorX,
+    shadowAnchorY = shadowAnchorY,
+    popupAnchorX = popupAnchorX,
+    popupAnchorY = popupAnchorY,
     className = className
   ))
 }
@@ -1096,24 +1374,29 @@ packStrings <- function(strings) {
 }
 
 b64EncodePackedIcons <- function(packedIcons) {
-  if (is.null(packedIcons))
+  if (is.null(packedIcons)) {
     return(packedIcons)
+  }
 
-  packedIcons$data <- sapply(packedIcons$data, function(icon) {
-    if (is.character(icon) && file.exists(icon)) {
-      xfun::base64_uri(icon)
-    } else {
-      icon
-    }
-  }, USE.NAMES = FALSE) # nolint
+  packedIcons$data <- sapply(
+    packedIcons$data,
+    function(icon) {
+      if (is.character(icon) && file.exists(icon)) {
+        xfun::base64_uri(icon)
+      } else {
+        icon
+      }
+    },
+    USE.NAMES = FALSE
+  ) # nolint
   packedIcons
 }
 
 #' @param interactive whether the element emits mouse events
-#' @param clickable DEPRECATED! Use the \code{interactive} option.
+#' @param clickable DEPRECATED! Use the `interactive` argument.
 #' @param
 #'   draggable,keyboard,title,alt,zIndexOffset,riseOnHover,riseOffset
-#'   marker options; see \url{https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#marker-option}
+#'   marker options; see <https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#marker-option>
 #' @describeIn map-options Options for markers
 #' @export
 markerOptions <- function(
@@ -1130,12 +1413,21 @@ markerOptions <- function(
   ...
 ) {
   # use old (Leaflet 0.7.x) clickable if provided
- if (!is.null(clickable) && interactive != clickable) interactive <- clickable
+  if (!is.null(clickable) && interactive != clickable) {
+    interactive <- clickable
+  }
 
   filterNULL(list(
-    interactive = interactive, draggable = draggable, keyboard = keyboard,
-    title = title, alt = alt, zIndexOffset = zIndexOffset, opacity = opacity,
-    riseOnHover = riseOnHover, riseOffset = riseOffset, ...
+    interactive = interactive,
+    draggable = draggable,
+    keyboard = keyboard,
+    title = title,
+    alt = alt,
+    zIndexOffset = zIndexOffset,
+    opacity = opacity,
+    riseOnHover = riseOnHover,
+    riseOffset = riseOffset,
+    ...
   ))
 }
 
@@ -1147,17 +1439,19 @@ markerOptions <- function(
 #' @param removeOutsideVisibleBounds clusters and markers too far from the
 #'   viewport are removed from the map for performance
 #' @param spiderLegPolylineOptions Allows you to specify
-#'   \href{https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#polyline-option}{PolylineOptions}
+#'   [PolylineOptions](https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#polyline-option)
 #'   to style spider legs. By default, they are
 #'   \code{\{weight: 1.5, color: "#222", opacity: 0.5 \}}.
 #' @param freezeAtZoom Allows you to freeze cluster expansion to a zoom level.
-#'   Can be a zoom level e.g. 10, 12 or "max" or "maxKeepSpiderify".
+#'   Can be a zoom level e.g., 10, 12 or "max" or "maxKeepSpiderify".
 #'   See <https://github.com/ghybs/Leaflet.MarkerCluster.Freezable#api-reference>.
 #' @describeIn map-options Options for marker clusters
 #' @export
 markerClusterOptions <- function(
-  showCoverageOnHover = TRUE, zoomToBoundsOnClick = TRUE,
-  spiderfyOnMaxZoom = TRUE, removeOutsideVisibleBounds = TRUE,
+  showCoverageOnHover = TRUE,
+  zoomToBoundsOnClick = TRUE,
+  spiderfyOnMaxZoom = TRUE,
+  removeOutsideVisibleBounds = TRUE,
   spiderLegPolylineOptions = list(weight = 1.5, color = "#222", opacity = 0.5),
   freezeAtZoom = FALSE,
   ...
@@ -1167,30 +1461,35 @@ markerClusterOptions <- function(
     zoomToBoundsOnClick = zoomToBoundsOnClick,
     spiderfyOnMaxZoom = spiderfyOnMaxZoom,
     removeOutsideVisibleBounds = removeOutsideVisibleBounds,
-    spiderLegPolylineOptions =  spiderLegPolylineOptions,
-    freezeAtZoom = freezeAtZoom, ...
+    spiderLegPolylineOptions = spiderLegPolylineOptions,
+    freezeAtZoom = freezeAtZoom,
+    ...
   ))
 }
 
 #' @param radius a numeric vector of radii for the circles; it can also be a
 #'   one-sided formula, in which case the radius values are derived from the
-#'   \code{data} (units in meters for circles, and pixels for circle markers)
-#' @param stroke whether to draw stroke along the path (e.g. the borders of
+#'   `data` (units in meters for circles, and pixels for circle markers)
+#' @param stroke whether to draw stroke along the path (e.g., the borders of
 #'   polygons or circles)
 #' @param color stroke color
 #' @param weight stroke width in pixels
 #' @param opacity stroke opacity (or layer opacity for tile layers)
-#' @param fill whether to fill the path with color (e.g. filling on polygons or
+#' @param fill whether to fill the path with color (e.g., filling on polygons or
 #'   circles)
 #' @param fillColor fill color
 #' @param fillOpacity fill opacity
-#' @param dashArray a string that defines the stroke
-#'   \href{https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/stroke-dasharray}{dash
-#'   pattern}
+#' @param dashArray a string that defines the stroke [dash
+#'   pattern](https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/stroke-dasharray)
 #' @describeIn map-layers Add circle markers to the map
 #' @export
 addCircleMarkers <- function(
-  map, lng = NULL, lat = NULL, radius = 10, layerId = NULL, group = NULL,
+  map,
+  lng = NULL,
+  lat = NULL,
+  radius = 10,
+  layerId = NULL,
+  group = NULL,
   stroke = TRUE,
   color = "#03F",
   weight = 5,
@@ -1208,20 +1507,52 @@ addCircleMarkers <- function(
   clusterId = NULL,
   data = getMapData(map)
 ) {
-  if (missing(labelOptions)) labelOptions <- labelOptions()
+  if (missing(labelOptions)) {
+    labelOptions <- labelOptions()
+  }
 
-  options <- c(options, filterNULL(list(
-    stroke = stroke, color = color, weight = weight, opacity = opacity,
-    fill = fill, fillColor = fillColor, fillOpacity = fillOpacity,
-    dashArray = dashArray
-  )))
-  if (!is.null(clusterOptions))
+  options <- c(
+    options,
+    filterNULL(list(
+      stroke = stroke,
+      color = color,
+      weight = weight,
+      opacity = opacity,
+      fill = fill,
+      fillColor = fillColor,
+      fillOpacity = fillOpacity,
+      dashArray = dashArray
+    ))
+  )
+  if (!is.null(clusterOptions)) {
     map$dependencies <- c(map$dependencies, markerClusterDependencies())
-  pts <- derivePoints(data, lng, lat, missing(lng), missing(lat), "addCircleMarkers")
-  invokeMethod(map, data, "addCircleMarkers", pts$lat, pts$lng, radius,
-               layerId, group, options, clusterOptions, clusterId,
-               popup, popupOptions, safeLabel(label, data), labelOptions,
-               getCrosstalkOptions(data)) %>%
+  }
+  pts <- derivePoints(
+    data,
+    lng,
+    lat,
+    missing(lng),
+    missing(lat),
+    "addCircleMarkers"
+  )
+  invokeMethod(
+    map,
+    data,
+    "addCircleMarkers",
+    pts$lat,
+    pts$lng,
+    radius,
+    layerId,
+    group,
+    options,
+    clusterOptions,
+    clusterId,
+    popup,
+    popupOptions,
+    safeLabel(label, data),
+    labelOptions,
+    getCrosstalkOptions(data)
+  ) %>%
     expandLimits(pts$lat, pts$lng)
 }
 
@@ -1253,16 +1584,22 @@ clearMarkerClusters <- function(map) {
 #' @rdname remove
 #' @export
 removeMarkerFromCluster <- function(map, layerId, clusterId) {
-  invokeMethod(map, getMapData(map), "removeMarkerFromCluster", layerId, clusterId)
+  invokeMethod(
+    map,
+    getMapData(map),
+    "removeMarkerFromCluster",
+    layerId,
+    clusterId
+  )
 }
 
-#' @param lineCap a string that defines
-#'   \href{https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/stroke-linecap}{shape
-#'    to be used at the end} of the stroke
-#' @param lineJoin a string that defines
-#'   \href{https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/stroke-linejoin}{shape
-#'    to be used at the corners} of the stroke
-#' @param pointerEvents sets the \code{pointer-events} attribute on the path if
+#' @param lineCap a string that defines [shape to be used
+#'   at the end](https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/stroke-linecap)
+#'   of the stroke.
+#' @param lineJoin a string that defines [shape to be used at the
+#'   corners](https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/stroke-linejoin)
+#'   of the stroke.
+#' @param pointerEvents sets the `pointer-events` attribute on the path if
 #'   SVG backend is used
 #' @describeIn map-options Options for vector layers (polylines, polygons,
 #'   rectangles, and circles, etc)
@@ -1277,10 +1614,16 @@ pathOptions <- function(
   ...
 ) {
   # use old (Leaflet 0.7.x) clickable if provided
- if (!is.null(clickable) && interactive != clickable) interactive <- clickable
+  if (!is.null(clickable) && interactive != clickable) {
+    interactive <- clickable
+  }
   filterNULL(list(
-    lineCap = lineCap, lineJoin = lineJoin, interactive = interactive,
-    pointerEvents = pointerEvents, className = className, ...
+    lineCap = lineCap,
+    lineJoin = lineJoin,
+    interactive = interactive,
+    pointerEvents = pointerEvents,
+    className = className,
+    ...
   ))
 }
 
@@ -1318,7 +1661,12 @@ highlightOptions <- function(
 #' @describeIn map-layers Add circles to the map
 #' @export
 addCircles <- function(
-  map, lng = NULL, lat = NULL, radius = 10, layerId = NULL, group = NULL,
+  map,
+  lng = NULL,
+  lat = NULL,
+  radius = 10,
+  layerId = NULL,
+  group = NULL,
   stroke = TRUE,
   color = "#03F",
   weight = 5,
@@ -1335,17 +1683,41 @@ addCircles <- function(
   highlightOptions = NULL,
   data = getMapData(map)
 ) {
-  if (missing(labelOptions)) labelOptions <- labelOptions()
+  if (missing(labelOptions)) {
+    labelOptions <- labelOptions()
+  }
 
-  options <- c(options, filterNULL(list(
-    stroke = stroke, color = color, weight = weight, opacity = opacity,
-    fill = fill, fillColor = fillColor, fillOpacity = fillOpacity,
-    dashArray = dashArray
-  )))
+  options <- c(
+    options,
+    filterNULL(list(
+      stroke = stroke,
+      color = color,
+      weight = weight,
+      opacity = opacity,
+      fill = fill,
+      fillColor = fillColor,
+      fillOpacity = fillOpacity,
+      dashArray = dashArray
+    ))
+  )
   pts <- derivePoints(data, lng, lat, missing(lng), missing(lat), "addCircles")
-  invokeMethod(map, data, "addCircles", pts$lat, pts$lng, radius, layerId, group, options,
-               popup, popupOptions, safeLabel(label, data), labelOptions, highlightOptions,
-               getCrosstalkOptions(data)) %>%
+  invokeMethod(
+    map,
+    data,
+    "addCircles",
+    pts$lat,
+    pts$lng,
+    radius,
+    layerId,
+    group,
+    options,
+    popup,
+    popupOptions,
+    safeLabel(label, data),
+    labelOptions,
+    highlightOptions,
+    getCrosstalkOptions(data)
+  ) %>%
     expandLimits(pts$lat, pts$lng)
 }
 
@@ -1356,7 +1728,11 @@ addCircles <- function(
 #' @describeIn map-layers Add polylines to the map
 #' @export
 addPolylines <- function(
-  map, lng = NULL, lat = NULL, layerId = NULL, group = NULL,
+  map,
+  lng = NULL,
+  lat = NULL,
+  layerId = NULL,
+  group = NULL,
   stroke = TRUE,
   color = "#03F",
   weight = 5,
@@ -1375,16 +1751,47 @@ addPolylines <- function(
   highlightOptions = NULL,
   data = getMapData(map)
 ) {
-  if (missing(labelOptions)) labelOptions <- labelOptions()
+  if (missing(labelOptions)) {
+    labelOptions <- labelOptions()
+  }
 
-  options <- c(options, filterNULL(list(
-    stroke = stroke, color = color, weight = weight, opacity = opacity,
-    fill = fill, fillColor = fillColor, fillOpacity = fillOpacity,
-    dashArray = dashArray, smoothFactor = smoothFactor, noClip = noClip
-  )))
-  pgons <- derivePolygons(data, lng, lat, missing(lng), missing(lat), "addPolylines")
-  invokeMethod(map, data, "addPolylines", pgons, layerId, group, options,
-               popup, popupOptions, safeLabel(label, data), labelOptions, highlightOptions) %>%
+  options <- c(
+    options,
+    filterNULL(list(
+      stroke = stroke,
+      color = color,
+      weight = weight,
+      opacity = opacity,
+      fill = fill,
+      fillColor = fillColor,
+      fillOpacity = fillOpacity,
+      dashArray = dashArray,
+      smoothFactor = smoothFactor,
+      noClip = noClip
+    ))
+  )
+  pgons <- derivePolygons(
+    data,
+    lng,
+    lat,
+    missing(lng),
+    missing(lat),
+    "addPolylines"
+  )
+  invokeMethod(
+    map,
+    data,
+    "addPolylines",
+    pgons,
+    layerId,
+    group,
+    options,
+    popup,
+    popupOptions,
+    safeLabel(label, data),
+    labelOptions,
+    highlightOptions
+  ) %>%
     expandLimitsBbox(pgons)
 }
 
@@ -1393,7 +1800,13 @@ addPolylines <- function(
 #' @describeIn map-layers Add rectangles to the map
 #' @export
 addRectangles <- function(
-  map, lng1, lat1, lng2, lat2, layerId = NULL, group = NULL,
+  map,
+  lng1,
+  lat1,
+  lng2,
+  lat2,
+  layerId = NULL,
+  group = NULL,
   stroke = TRUE,
   color = "#03F",
   weight = 5,
@@ -1412,13 +1825,25 @@ addRectangles <- function(
   highlightOptions = NULL,
   data = getMapData(map)
 ) {
-  if (missing(labelOptions)) labelOptions <- labelOptions()
+  if (missing(labelOptions)) {
+    labelOptions <- labelOptions()
+  }
 
-  options <- c(options, filterNULL(list(
-    stroke = stroke, color = color, weight = weight, opacity = opacity,
-    fill = fill, fillColor = fillColor, fillOpacity = fillOpacity,
-    dashArray = dashArray, smoothFactor = smoothFactor, noClip = noClip
-  )))
+  options <- c(
+    options,
+    filterNULL(list(
+      stroke = stroke,
+      color = color,
+      weight = weight,
+      opacity = opacity,
+      fill = fill,
+      fillColor = fillColor,
+      fillOpacity = fillOpacity,
+      dashArray = dashArray,
+      smoothFactor = smoothFactor,
+      noClip = noClip
+    ))
+  )
   lng1 <- resolveFormula(lng1, data)
   lat1 <- resolveFormula(lat1, data)
   lng2 <- resolveFormula(lng2, data)
@@ -1428,8 +1853,21 @@ addRectangles <- function(
   df2 <- validateCoords(lng2, lat2, "addRectangles")
 
   invokeMethod(
-    map, data, "addRectangles", df1$lat, df1$lng, df2$lat, df2$lng, layerId, group,
-    options, popup, popupOptions, safeLabel(label, data), labelOptions, highlightOptions
+    map,
+    data,
+    "addRectangles",
+    df1$lat,
+    df1$lng,
+    df2$lat,
+    df2$lng,
+    layerId,
+    group,
+    options,
+    popup,
+    popupOptions,
+    safeLabel(label, data),
+    labelOptions,
+    highlightOptions
   ) %>%
     expandLimits(c(lat1, lat2), c(lng1, lng2))
 }
@@ -1437,7 +1875,11 @@ addRectangles <- function(
 #' @describeIn map-layers Add polygons to the map
 #' @export
 addPolygons <- function(
-  map, lng = NULL, lat = NULL, layerId = NULL, group = NULL,
+  map,
+  lng = NULL,
+  lat = NULL,
+  layerId = NULL,
+  group = NULL,
   stroke = TRUE,
   color = "#03F",
   weight = 5,
@@ -1456,17 +1898,46 @@ addPolygons <- function(
   highlightOptions = NULL,
   data = getMapData(map)
 ) {
-  if (missing(labelOptions)) labelOptions <- labelOptions()
+  if (missing(labelOptions)) {
+    labelOptions <- labelOptions()
+  }
 
-  options <- c(options, filterNULL(list(
-    stroke = stroke, color = color, weight = weight, opacity = opacity,
-    fill = fill, fillColor = fillColor, fillOpacity = fillOpacity,
-    dashArray = dashArray, smoothFactor = smoothFactor, noClip = noClip
-  )))
-  pgons <- derivePolygons(data, lng, lat, missing(lng), missing(lat), "addPolygons")
+  options <- c(
+    options,
+    filterNULL(list(
+      stroke = stroke,
+      color = color,
+      weight = weight,
+      opacity = opacity,
+      fill = fill,
+      fillColor = fillColor,
+      fillOpacity = fillOpacity,
+      dashArray = dashArray,
+      smoothFactor = smoothFactor,
+      noClip = noClip
+    ))
+  )
+  pgons <- derivePolygons(
+    data,
+    lng,
+    lat,
+    missing(lng),
+    missing(lat),
+    "addPolygons"
+  )
   invokeMethod(
-    map, data, "addPolygons", pgons, layerId, group,
-    options, popup, popupOptions, safeLabel(label, data), labelOptions, highlightOptions
+    map,
+    data,
+    "addPolygons",
+    pgons,
+    layerId,
+    group,
+    options,
+    popup,
+    popupOptions,
+    safeLabel(label, data),
+    labelOptions,
+    highlightOptions
   ) %>%
     expandLimitsBbox(pgons)
 }
@@ -1486,7 +1957,11 @@ clearShapes <- function(map) {
 #' @param geojson a GeoJSON list, or character vector of length 1
 #' @describeIn map-layers Add GeoJSON layers to the map
 #' @export
-addGeoJSON <- function(map, geojson, layerId = NULL, group = NULL,
+addGeoJSON <- function(
+  map,
+  geojson,
+  layerId = NULL,
+  group = NULL,
   stroke = TRUE,
   color = "#03F",
   weight = 5,
@@ -1500,11 +1975,21 @@ addGeoJSON <- function(map, geojson, layerId = NULL, group = NULL,
   options = pathOptions(),
   data = getMapData(map)
 ) {
-  options <- c(options, filterNULL(list(
-    stroke = stroke, color = color, weight = weight, opacity = opacity,
-    fill = fill, fillColor = fillColor, fillOpacity = fillOpacity,
-    dashArray = dashArray, smoothFactor = smoothFactor, noClip = noClip
-  )))
+  options <- c(
+    options,
+    filterNULL(list(
+      stroke = stroke,
+      color = color,
+      weight = weight,
+      opacity = opacity,
+      fill = fill,
+      fillColor = fillColor,
+      fillOpacity = fillOpacity,
+      dashArray = dashArray,
+      smoothFactor = smoothFactor,
+      noClip = noClip
+    ))
+  )
   invokeMethod(map, data, "addGeoJSON", geojson, layerId, group, options)
 }
 
@@ -1523,7 +2008,7 @@ clearGeoJSON <- function(map) {
 #' Add UI controls to switch layers on and off
 #'
 #' Uses Leaflet's built-in
-#' \href{https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#control-layers}{layers control}
+#' [layers control](https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#control-layers)
 #' feature to allow users to choose one of several base layers, and to choose
 #' any number of overlay layers to view.
 #'
@@ -1533,44 +2018,51 @@ clearGeoJSON <- function(map) {
 #'   most commonly used for mostly-opaque tile layers.
 #' @param overlayGroups character vector where each element is the name of a
 #'   group. The user can turn each overlay group on or off independently.
-#' @param position position of control: "topleft", "topright", "bottomleft", or
-#'   "bottomright"
+#' @param position position of control: `"topleft"`, `"topright"`,
+#'   `"bottomleft"`, or `"bottomright"`.
 #' @param options a list of additional options, intended to be provided by
-#'   a call to \code{layersControlOptions}
+#'   a call to `layersControlOptions()`
 #' @template data-getMapData
 #'
 #' @examples
 #' \donttest{
 #' leaflet() %>%
 #'   addTiles(group = "OpenStreetMap") %>%
-#'   addProviderTiles("Stamen.Toner", group = "Toner by Stamen") %>%
+#'   addProviderTiles("CartoDB.Voyager", group = "Carto Voyager") %>%
 #'   addMarkers(runif(20, -75, -74), runif(20, 41, 42), group = "Markers") %>%
 #'   addLayersControl(
-#'     baseGroups = c("OpenStreetMap", "Toner by Stamen"),
+#'     baseGroups = c("OpenStreetMap", "Carto Voyager"),
 #'     overlayGroups = c("Markers")
 #'   )
 #' }
 #'
 #' @export
-addLayersControl <- function(map,
-  baseGroups = character(0), overlayGroups = character(0),
+addLayersControl <- function(
+  map,
+  baseGroups = character(0),
+  overlayGroups = character(0),
   position = c("topright", "bottomright", "bottomleft", "topleft"),
   options = layersControlOptions(),
   data = getMapData(map)
 ) {
-
   options <- c(options, list(position = match.arg(position)))
-  invokeMethod(map, data, "addLayersControl", baseGroups,
-    overlayGroups, options)
+  invokeMethod(
+    map,
+    data,
+    "addLayersControl",
+    baseGroups,
+    overlayGroups,
+    options
+  )
 }
 
 #' @rdname addLayersControl
-#' @param collapsed if \code{TRUE} (the default), the layers control will be
-#'   rendered as an icon that expands when hovered over. Set to \code{FALSE}
+#' @param collapsed if `TRUE` (the default), the layers control will be
+#'   rendered as an icon that expands when hovered over. Set to `FALSE`
 #'   to have the layers control always appear in its expanded state.
-#' @param autoZIndex if \code{TRUE}, the control will automatically maintain
+#' @param autoZIndex if `TRUE`, the control will automatically maintain
 #'   the z-order of its various groups as overlays are switched on and off.
-#' @param ... other options for \code{layersControlOptions()}
+#' @param ... other options for `layersControlOptions()`
 #' @export
 layersControlOptions <- function(collapsed = TRUE, autoZIndex = TRUE, ...) {
   filterNULL(list(collapsed = collapsed, autoZIndex = autoZIndex, ...))
@@ -1583,7 +2075,8 @@ removeLayersControl <- function(map) {
 }
 
 
-
 zoomAnimationWarning <- function() {
-  warning("zoomAnimation has been deprecated by Leaflet.js. See https://github.com/Leaflet/Leaflet/blob/master/CHANGELOG.md#api-changes-5\nignoring 'zoomAnimation' parameter")
+  warning(
+    "zoomAnimation has been deprecated by Leaflet.js. See https://github.com/Leaflet/Leaflet/blob/master/CHANGELOG.md#api-changes-5\nignoring 'zoomAnimation' parameter"
+  )
 }

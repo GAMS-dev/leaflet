@@ -5,7 +5,7 @@
 \alias{gadmCHE}
 \title{Administrative borders of Switzerland (level 1)}
 \format{
-\code{sp::SpatialPolygonsDataFrame}
+\code{sf} object
 }
 \source{
 \url{https://gadm.org}
@@ -15,5 +15,11 @@ Administrative borders of Switzerland (level 1)
 }
 \details{
 This dataset comes from \url{https://gadm.org}.
-It was downloaded using \code{\link{getData}}.
+It was downloaded using \code{\link[raster:getData]{raster::getData()}}.
 }
+\seealso{
+Other built in datasets: 
+\code{\link{atlStorms2005}},
+\code{\link{breweries91}}
+}
+\concept{built in datasets}

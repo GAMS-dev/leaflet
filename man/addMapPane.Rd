@@ -9,7 +9,7 @@ addMapPane(map, name, zIndex)
 \arguments{
 \item{map}{A \code{leaflet} or \code{mapview} object.}
 
-\item{name}{The name of the new pane (refer to this in \code{leafletOptions}.}
+\item{name}{The name of the new pane (refer to this in \code{leafletOptions()}.}
 
 \item{zIndex}{The zIndex of the pane. Panes with higher index are rendered
 above panes with lower indices.}
@@ -19,8 +19,8 @@ map panes can be created by supplying a name and a zIndex to control layer
 ordering. We recommend a \code{zIndex} value between 400 (the default
 overlay pane) and 500 (the default shadow pane). You can then use this pane
 to render overlays (points, lines, polygons) by setting the \code{pane}
-argument in \code{leafletOptions}. This will give you control
-over the order of the layers, e.g. points always on top of polygons.
+argument in \code{\link[=leafletOptions]{leafletOptions()}}. This will give you control
+over the order of the layers, e.g., points always on top of polygons.
 If two layers are provided to the same pane, overlay will be determined by
 order of adding. See examples below.
 See \url{https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#map-pane} for details.

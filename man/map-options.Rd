@@ -2,6 +2,7 @@
 % Please edit documentation in R/layers.R
 \name{tileOptions}
 \alias{tileOptions}
+\alias{gridOptions}
 \alias{WMSTileOptions}
 \alias{popupOptions}
 \alias{labelOptions}
@@ -26,6 +27,15 @@ tileOptions(
   unloadInvisibleTiles = NULL,
   updateWhenIdle = NULL,
   detectRetina = FALSE,
+  ...
+)
+
+gridOptions(
+  tileSize = 256,
+  updateWhenIdle = NULL,
+  zIndex = 1,
+  minZoom = 0,
+  maxZoom = NULL,
   ...
 )
 
@@ -108,7 +118,7 @@ pathOptions(
 
 \item{opacity}{Tooltip container opacity. Ranges from 0 to 1. Default value is \code{1} (different from leaflet.js \code{0.9}); see \url{https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#tooltip-opacity}}
 
-\item{...}{extra options passed to underlying Javascript object constructor.}
+\item{...}{extra options passed to underlying JavaScript object constructor.}
 
 \item{styles}{comma-separated list of WMS styles}
 
@@ -130,7 +140,7 @@ transparency}
 
 \item{interactive}{whether the element emits mouse events}
 
-\item{clickable}{DEPRECATED! Use the \code{interactive} option.}
+\item{clickable}{DEPRECATED! Use the \code{interactive} argument.}
 
 \item{noHide, direction, offset, permanent}{label options; see \url{https://web.archive.org/web/20220702182250/https://leafletjs.com/reference-1.3.4.html#tooltip-option}}
 
@@ -161,16 +171,14 @@ to style spider legs. By default, they are
 \code{\{weight: 1.5, color: "#222", opacity: 0.5 \}}.}
 
 \item{freezeAtZoom}{Allows you to freeze cluster expansion to a zoom level.
-Can be a zoom level e.g. 10, 12 or "max" or "maxKeepSpiderify".
-See <https://github.com/ghybs/Leaflet.MarkerCluster.Freezable#api-reference>.}
+Can be a zoom level e.g., 10, 12 or "max" or "maxKeepSpiderify".
+See \url{https://github.com/ghybs/Leaflet.MarkerCluster.Freezable#api-reference}.}
 
-\item{lineCap}{a string that defines
-\href{https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/stroke-linecap}{shape
- to be used at the end} of the stroke}
+\item{lineCap}{a string that defines \href{https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/stroke-linecap}{shape to be used at the end}
+of the stroke.}
 
-\item{lineJoin}{a string that defines
-\href{https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/stroke-linejoin}{shape
- to be used at the corners} of the stroke}
+\item{lineJoin}{a string that defines \href{https://developer.mozilla.org/en-US/docs/Web/SVG/Attribute/stroke-linejoin}{shape to be used at the corners}
+of the stroke.}
 
 \item{pointerEvents}{sets the \code{pointer-events} attribute on the path if
 SVG backend is used}
@@ -182,6 +190,8 @@ listed in the layer functions.
 \section{Functions}{
 \itemize{
 \item \code{tileOptions()}: Options for tile layers
+
+\item \code{gridOptions()}: Options for grid layers
 
 \item \code{WMSTileOptions()}: Options for WMS tile layers
 
@@ -198,6 +208,6 @@ rectangles, and circles, etc)
 
 }}
 \seealso{
-\code{\link{leafletCRS}}
-  to map CRS (don't change this if you're not sure what it means)
+\code{\link[=leafletCRS]{leafletCRS()}}
+to map CRS (don't change this if you're not sure what it means)
 }

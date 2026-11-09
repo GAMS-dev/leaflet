@@ -33,3 +33,6 @@
 ^revdep$
 ^CRAN-SUBMISSION$
 ^_dev$
+^vignettes/articles$
+^pkgdown$
+^LICENSE\.md$
